@@ -21,7 +21,7 @@
         <button type="button" class="btn-toggle" id="toggle-offline-btn" aria-pressed="false">
           Simulate offline
         </button>
-        <div class="phase-pill">Phase 2 · Execution Router</div>
+        <div class="phase-pill">Phase 3 · Web Worker Compute</div>
       </div>
     </header>
 
@@ -120,8 +120,44 @@
             <input type="text" id="medicalCondition" name="medicalCondition" placeholder="Leave blank if none" autocomplete="off" />
           </div>
         </div>
+
+        <div id="form-error" class="alert-error hidden" role="alert"></div>
+
+        <div class="form-actions">
+          <button type="submit" id="check-btn" class="btn-primary">Check Eligibility</button>
+        </div>
       </form>
     </main>
+
+    <section class="card result-panel hidden" id="result-panel" aria-label="Result" aria-live="polite">
+      <div class="result-header">
+        <div>
+          <h2>Result</h2>
+          <p class="compute-time" id="compute-time">computed locally in 0.00 ms</p>
+        </div>
+        <span class="result-badge" id="result-status-badge">ELIGIBLE</span>
+      </div>
+
+      <div class="result-metrics">
+        <div class="metric-box">
+          <span class="metric-label">Decision</span>
+          <strong class="metric-value" id="result-eligible">—</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Debt-to-Income (DTI)</span>
+          <strong class="metric-value" id="result-dti">—</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Local Risk Score</span>
+          <strong class="metric-value" id="result-score">—</strong>
+        </div>
+      </div>
+
+      <div class="result-reasons-wrap">
+        <h3>Outcome Breakdown</h3>
+        <ul id="result-reasons" class="result-reasons"></ul>
+      </div>
+    </section>
 
     <section class="card decision-panel" aria-label="Execution Decisions">
       <div class="card-header">
