@@ -452,12 +452,37 @@
       pill.className = 'decision-pill';
       pill.textContent = targetUpper;
 
+      const body = document.createElement('div');
+      body.className = 'decision-body';
+
       const text = document.createElement('span');
       text.className = 'decision-line';
       text.textContent = `${comp.id.toUpperCase()} (${comp.label}) -> ${targetUpper}: ${decision.reason}`;
 
+      const meta = document.createElement('div');
+      meta.className = 'decision-meta';
+
+      const inputsChip = document.createElement('span');
+      inputsChip.className = 'decision-chip';
+      inputsChip.textContent = `inputs: ${(comp.inputs || []).join(', ')}`;
+
+      const costChip = document.createElement('span');
+      costChip.className = 'decision-chip';
+      costChip.textContent = `cost: ${comp.cost}`;
+
+      const modelChip = document.createElement('span');
+      modelChip.className = 'decision-chip';
+      modelChip.textContent = `server model: ${comp.needsServerModel ? 'yes' : 'no'}`;
+
+      meta.appendChild(inputsChip);
+      meta.appendChild(costChip);
+      meta.appendChild(modelChip);
+
+      body.appendChild(text);
+      body.appendChild(meta);
+
       item.appendChild(pill);
-      item.appendChild(text);
+      item.appendChild(body);
       decisionLogEl.appendChild(item);
     }
   }

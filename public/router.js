@@ -14,7 +14,7 @@
     'dtiBucket',
     'incomeBand',
     'ageBand',
-    'loanAmountBand',
+    'loanBand',
   ]);
 
   // Registry of all computations in the loan eligibility workflow
@@ -36,7 +36,7 @@
     {
       id: 'risk',
       label: 'Final risk score',
-      inputs: ['dtiBucket', 'incomeBand', 'ageBand', 'loanAmountBand'],
+      inputs: ['dtiBucket', 'incomeBand', 'ageBand', 'loanBand'],
       needsServerModel: true,
       cost: 'high',
     },
