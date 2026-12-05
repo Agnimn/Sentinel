@@ -16,7 +16,13 @@
           <p class="subtitle">Browser-first loan eligibility — sensitive data stays on your device</p>
         </div>
       </div>
-      <div class="phase-pill">Phase 1 · Live Classifier</div>
+      <div class="header-controls">
+        <span class="status-badge status-online" id="network-badge">ONLINE</span>
+        <button type="button" class="btn-toggle" id="toggle-offline-btn" aria-pressed="false">
+          Simulate offline
+        </button>
+        <div class="phase-pill">Phase 2 · Execution Router</div>
+      </div>
     </header>
 
     <section class="summary-bar" aria-label="Sensitivity summary">
@@ -116,9 +122,18 @@
         </div>
       </form>
     </main>
+
+    <section class="card decision-panel" aria-label="Execution Decisions">
+      <div class="card-header">
+        <h2>Execution Decisions</h2>
+        <p>Live routing per computation based on input sensitivity, model need, and connectivity.</p>
+      </div>
+      <ul id="decision-log" class="decision-log"></ul>
+    </section>
   </div>
 
   <script src="classifier.js"></script>
+  <script src="router.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@ A browser-first loan eligibility checker where sensitive personal and financial 
 ## Build Progress
 - [x] **Phase 0:** Project structure & baseline setup
 - [x] **Phase 1:** Loan eligibility form + live sensitivity classifier (`public/classifier.js`)
-- [ ] **Phase 2:** Computation classification + local/remote router (`public/router.js`)
+- [x] **Phase 2:** Computation classification + local/remote router (`public/router.js`)
 - [ ] **Phase 3:** Web Worker local compute + offline mode (`public/worker.js`)
 - [ ] **Phase 4:** Data minimizer (`public/minimizer.js`)
 - [ ] **Phase 5:** Express remote scoring (`server.js`)
