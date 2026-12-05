@@ -31,6 +31,18 @@
     { name: 'loanAmount', label: 'Loan Amount' },
   ];
 
+  const FIELD_LABELS = {
+    name: 'Full name',
+    phone: 'Phone number',
+    aadhaar: 'Aadhaar number',
+    pan: 'PAN',
+    monthlyIncome: 'Monthly income',
+    monthlyEmis: 'Monthly EMIs',
+    age: 'Age',
+    loanAmount: 'Loan amount',
+    medicalCondition: 'Medical condition',
+  };
+
   const DEMO_DATA = {
     name: 'Priya Sharma',
     phone: '9876543210',
@@ -184,24 +196,24 @@
     for (const field of REQUIRED_FIELDS) {
       const raw = String(values[field.name] || '').trim();
       if (!raw) {
-        flagError(field.name, `${field.label} is required.`);
+        flagError(field.name, `Enter ${field.label.toLowerCase()}.`);
       }
     }
 
     // 2. Format checks (only when non-empty so we don't overwrite required message)
     const phoneDigits = String(values.phone || '').replace(/[\s-]/g, '').trim();
     if (String(values.phone || '').trim() && !/^\d{10}$/.test(phoneDigits)) {
-      flagError('phone', 'Enter a valid 10-digit phone number.');
+      flagError('phone', 'Phone must be 10 digits.');
     }
 
     const aadhaarDigits = String(values.aadhaar || '').replace(/[\s-]/g, '').trim();
     if (String(values.aadhaar || '').trim() && !/^\d{12}$/.test(aadhaarDigits)) {
-      flagError('aadhaar', 'Aadhaar must be exactly 12 digits.');
+      flagError('aadhaar', 'Aadhaar must be 12 digits.');
     }
 
     const panVal = String(values.pan || '').trim();
     if (panVal && !/^[A-Z]{5}[0-9]{4}[A-Z]$/i.test(panVal)) {
-      flagError('pan', 'PAN must match format ABCDE1234F.');
+      flagError('pan', 'PAN must look like ABCDE1234F.');
     }
 
     // 3. Numeric range checks (no empty or negative numbers)
@@ -215,14 +227,14 @@
     if (String(values.monthlyEmis || '').trim()) {
       const emis = Number(values.monthlyEmis);
       if (Number.isNaN(emis) || emis < 0) {
-        flagError('monthlyEmis', 'Monthly EMIs cannot be negative.');
+        flagError('monthlyEmis', 'Monthly EMIs must be 0 or greater.');
       }
     }
 
     if (String(values.age || '').trim()) {
       const age = Number(values.age);
       if (Number.isNaN(age) || age < 18 || age > 100) {
-        flagError('age', 'Age must be between 18 and 100.');
+        flagError('age', 'Age must be 18 to 100.');
       }
     }
 
@@ -235,7 +247,7 @@
 
     if (errorCount > 0) {
       if (firstInvalidEl) firstInvalidEl.focus();
-      return 'Please fix the highlighted fields before checking eligibility.';
+      return 'Fix the highlighted fields below.';
     }
 
     return null;
@@ -332,17 +344,17 @@
     const isOnline = getEffectiveOnline();
     const modeSuffix = isOnline ? '' : ' (offline mode)';
 
-    computeTimeEl.textContent = `computed locally in ${elapsedMs.toFixed(2)} ms${modeSuffix}`;
+    computeTimeEl.textContent = `computed on your device in ${elapsedMs.toFixed(2)} ms${modeSuffix}`;
 
     resultStatusBadgeEl.classList.remove('result-badge-eligible', 'result-badge-ineligible');
     if (result.localEligible) {
       resultStatusBadgeEl.classList.add('result-badge-eligible');
-      resultStatusBadgeEl.textContent = 'ELIGIBLE';
-      resultEligibleEl.textContent = 'Eligible (Local)';
+      resultStatusBadgeEl.textContent = 'Eligible';
+      resultEligibleEl.textContent = 'Eligible';
     } else {
       resultStatusBadgeEl.classList.add('result-badge-ineligible');
-      resultStatusBadgeEl.textContent = 'NOT ELIGIBLE';
-      resultEligibleEl.textContent = 'Not Eligible (Local)';
+      resultStatusBadgeEl.textContent = 'Not eligible';
+      resultEligibleEl.textContent = 'Not eligible';
     }
 
     const dtiPercent = (result.dti * 100).toFixed(1);
@@ -370,9 +382,14 @@
     if (!badge) return;
 
     const isEmpty = !String(value || '').trim();
-    const levelLabel = classification.level.toUpperCase();
+    const levelTitles = {
+      high: 'Kept local',
+      medium: 'Bucketed',
+      low: 'Safe',
+    };
+    const prefix = levelTitles[classification.level] || 'Safe';
 
-    badge.textContent = `${levelLabel} · ${classification.reason}`;
+    badge.textContent = isEmpty ? classification.reason : `${prefix}: ${classification.reason}`;
     badge.dataset.level = classification.level;
 
     badge.classList.remove('badge-high', 'badge-medium', 'badge-low', 'badge-empty');
@@ -522,8 +539,8 @@
       'result-badge-review',
       'result-badge-ineligible'
     );
-    const decisionUpper = String(options.decision || 'review').toUpperCase();
-    finalDecisionBadgeEl.textContent = decisionUpper;
+    const decisionText = String(options.decision || 'review');
+    finalDecisionBadgeEl.textContent = decisionText.charAt(0).toUpperCase() + decisionText.slice(1);
 
     if (options.decision === 'approved') {
       finalDecisionBadgeEl.classList.add('result-badge-eligible');
@@ -649,7 +666,7 @@
   }
 
   /**
-   * Render the Phase 6 "What stays vs what leaves" transparency panel.
+   * Render the hero "What stays vs what leaves" shadow dossier.
    */
   function renderTransparencyPanel(info) {
     if (!transparencyPanelEl) return;
@@ -658,79 +675,135 @@
     const fieldLevels = info.fieldLevels;
     const minimized = info.minimized;
     const withheldSet = new Set(minimized.withheldFields || []);
+    const levelNames = { high: 'Sensitive', medium: 'Minimized', low: 'Safe' };
+    const methodLabels = {
+      bucketing: 'bucketed',
+      'derived-dti-bucket': 'derived ratio',
+      'salted-sha256': 'salted hash',
+    };
 
-    // 1. Left column: every raw field + value + sensitivity badge + lock if withheld
+    const transformByField = new Map();
+    for (const t of minimized.transformations || []) {
+      transformByField.set(t.field, t);
+    }
+
+    // 1. Left column: real values kept on the user's device
     localFieldsListEl.textContent = '';
     for (const fieldName of FIELD_NAMES) {
       const classification = fieldLevels[fieldName] || { level: 'low', reason: '' };
       const rawVal = String(values[fieldName] || '').trim();
       const isWithheld = withheldSet.has(fieldName);
+      const labelText = FIELD_LABELS[fieldName] || fieldName;
 
       const li = document.createElement('li');
-      li.className = 'local-field-item';
+      li.className = 'dossier-row';
 
       const meta = document.createElement('div');
-      meta.className = 'local-field-meta';
+      meta.className = 'dossier-row-meta';
 
       const nameRow = document.createElement('span');
-      nameRow.className = 'local-field-name';
+      nameRow.className = 'dossier-key';
       if (isWithheld) {
         const lockWrap = document.createElement('span');
         lockWrap.className = 'lock-icon';
-        lockWrap.title = 'Withheld — stays on device';
+        lockWrap.title = 'Kept on your device';
         lockWrap.appendChild(createLockIcon());
         nameRow.appendChild(lockWrap);
       }
       const nameText = document.createElement('span');
-      nameText.textContent = isWithheld ? `${fieldName} (withheld)` : fieldName;
+      nameText.textContent = labelText;
       nameRow.appendChild(nameText);
 
       const valueSpan = document.createElement('span');
-      valueSpan.className = 'local-field-value';
-      valueSpan.textContent = rawVal || '(empty)';
+      valueSpan.className = 'dossier-val';
+      valueSpan.textContent = rawVal || 'Not provided';
 
       meta.appendChild(nameRow);
       meta.appendChild(valueSpan);
 
       const badge = document.createElement('span');
-      badge.className = `local-field-badge badge-${classification.level}`;
-      badge.textContent = classification.level.toUpperCase();
+      badge.className = `row-badge badge-${classification.level}`;
+      badge.textContent = levelNames[classification.level] || 'Safe';
 
       li.appendChild(meta);
       li.appendChild(badge);
       localFieldsListEl.appendChild(li);
     }
 
-    // 2. Middle column: transformation arrow list
+    // 2. Right column: the same record as a redacted / transformed shadow
     transformArrowsListEl.textContent = '';
-    for (const t of minimized.transformations || []) {
+    for (const fieldName of FIELD_NAMES) {
+      const labelText = FIELD_LABELS[fieldName] || fieldName;
+      const rawVal = String(values[fieldName] || '').trim();
+      const transform = transformByField.get(fieldName);
+
       const li = document.createElement('li');
-      li.className = 'transform-item';
+      li.className = 'dossier-row';
 
-      const fieldText = document.createTextNode(`${t.field} ${t.from} `);
-      const arrow = document.createElement('span');
-      arrow.className = 'transform-arrow';
-      arrow.textContent = '->';
-      const toText = document.createTextNode(` ${t.to} `);
-      const method = document.createElement('span');
-      method.className = 'transform-method';
-      method.textContent = `(${t.method})`;
+      const meta = document.createElement('div');
+      meta.className = 'dossier-row-meta';
 
-      li.appendChild(fieldText);
-      li.appendChild(arrow);
-      li.appendChild(toText);
-      li.appendChild(method);
+      const keyRow = document.createElement('span');
+      keyRow.className = 'dossier-key';
+      keyRow.textContent = labelText;
+      meta.appendChild(keyRow);
+
+      if (transform) {
+        const row = document.createElement('div');
+        row.className = 'shadow-transform';
+
+        const fromSpan = document.createElement('span');
+        fromSpan.className = 'shadow-from';
+        fromSpan.textContent = fieldName === 'aadhaar' ? '12-digit ID' : String(transform.from);
+
+        const arrowSpan = document.createElement('span');
+        arrowSpan.className = 'shadow-arrow';
+        arrowSpan.textContent = '→';
+
+        const toSpan = document.createElement('span');
+        toSpan.className = 'shadow-to';
+        toSpan.textContent = String(transform.to);
+
+        const methodSpan = document.createElement('span');
+        methodSpan.className = 'shadow-method';
+        methodSpan.textContent = methodLabels[transform.method] || transform.method;
+
+        row.appendChild(fromSpan);
+        row.appendChild(arrowSpan);
+        row.appendChild(toSpan);
+        row.appendChild(methodSpan);
+        meta.appendChild(row);
+      } else {
+        const redactWrap = document.createElement('div');
+        redactWrap.className = 'shadow-redacted-wrap';
+
+        const bar = document.createElement('span');
+        bar.className = 'redaction-bar';
+        bar.setAttribute('aria-label', 'Redacted on device');
+        const barWidth = Math.max(56, Math.min(148, (rawVal.length || 6) * 9));
+        bar.style.width = `${barWidth}px`;
+
+        const label = document.createElement('span');
+        label.className = 'redacted-label';
+        label.textContent = rawVal ? 'Withheld on device' : 'Not sent';
+
+        redactWrap.appendChild(bar);
+        redactWrap.appendChild(label);
+        meta.appendChild(redactWrap);
+      }
+
+      li.appendChild(meta);
       transformArrowsListEl.appendChild(li);
     }
 
-    // 3. Right column: exact JSON payload
-    sentPayloadTagEl.classList.remove('split-tag-remote', 'split-tag-skipped');
+    // 3. Exact JSON payload sent (or held offline)
+    sentPayloadTagEl.classList.remove('pane-tag-teal', 'pane-tag-amber');
     if (info.remoteSent) {
-      sentPayloadTagEl.classList.add('split-tag-remote');
-      sentPayloadTagEl.textContent = 'POST /api/score';
+      sentPayloadTagEl.classList.add('pane-tag-teal');
+      sentPayloadTagEl.textContent = 'Sent to server';
     } else {
-      sentPayloadTagEl.classList.add('split-tag-skipped');
-      sentPayloadTagEl.textContent = 'Not sent (offline / fallback)';
+      sentPayloadTagEl.classList.add('pane-tag-amber');
+      sentPayloadTagEl.textContent = 'Held on device (offline)';
     }
     renderSyntaxHighlightedJson(sentPayloadJsonEl, minimized.payload);
 
@@ -744,7 +817,7 @@
 
     statFieldsEl.textContent = `${collectedCount} → ${sentCount}`;
     statWithheldEl.textContent = String((minimized.withheldFields || []).length);
-    statBytesEl.textContent = `${minimized.bytesRaw} B → ${minimized.bytesSent} B (${reductionPct}% saved)`;
+    statBytesEl.textContent = `${minimized.bytesRaw} B → ${minimized.bytesSent} B (${reductionPct}% smaller)`;
     statLeaksEl.textContent = String(leakCount);
     statLeaksEl.classList.toggle('stat-safe', leakCount === 0);
     statLeaksEl.classList.toggle('stat-danger', leakCount > 0);
@@ -786,7 +859,7 @@
     if (resetBtn) resetBtn.disabled = isLoading;
     if (checkSpinnerEl) checkSpinnerEl.classList.toggle('hidden', !isLoading);
     if (checkBtnLabelEl) {
-      checkBtnLabelEl.textContent = isLoading ? 'Computing & Scoring...' : 'Check Eligibility';
+      checkBtnLabelEl.textContent = isLoading ? 'Checking eligibility...' : 'Check eligibility';
     }
   }
 

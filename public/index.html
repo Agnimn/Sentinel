@@ -3,126 +3,132 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DataShadow Web — Loan Eligibility Checker</title>
+  <title>DataShadow Web — Private Loan Eligibility</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="container">
-    <header class="app-header">
-      <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="11" height="16" rx="2" stroke="currentColor" stroke-width="2" />
+            <rect x="10" y="4" width="11" height="16" rx="2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2" />
+          </svg>
+        </div>
         <div>
           <h1>DataShadow Web</h1>
-          <p class="subtitle">Your data stays on your device. The server only sees a shadow.</p>
+          <p class="tagline">Your data stays on your device. The server only sees a shadow.</p>
         </div>
       </div>
-      <div class="header-controls">
-        <span class="status-badge status-online" id="network-badge" role="status" aria-live="polite">Online</span>
-        <button type="button" class="btn-toggle" id="toggle-offline-btn" aria-pressed="false">
+
+      <div class="header-actions">
+        <span class="conn-badge status-online" id="network-badge" role="status" aria-live="polite">Online</span>
+        <button type="button" class="btn-outline" id="toggle-offline-btn" aria-pressed="false">
           Simulate offline
         </button>
       </div>
     </header>
 
-    <section class="summary-bar" aria-label="Sensitivity summary">
-      <div class="summary-item">
-        <span class="dot dot-high"></span>
-        <span>High (Local Only): <strong id="count-high">0</strong></span>
+    <section class="sensitivity-strip" aria-label="Field sensitivity summary">
+      <div class="strip-item">
+        <span class="swatch swatch-red" aria-hidden="true"></span>
+        <span>Kept on device: <strong id="count-high">0</strong></span>
       </div>
-      <div class="summary-item">
-        <span class="dot dot-medium"></span>
-        <span>Medium (Minimize): <strong id="count-medium">0</strong></span>
+      <div class="strip-item">
+        <span class="swatch swatch-amber" aria-hidden="true"></span>
+        <span>Bucketed before send: <strong id="count-medium">0</strong></span>
       </div>
-      <div class="summary-item">
-        <span class="dot dot-low"></span>
-        <span>Low / Empty: <strong id="count-low">9</strong></span>
+      <div class="strip-item">
+        <span class="swatch swatch-teal" aria-hidden="true"></span>
+        <span>Empty or safe: <strong id="count-low">9</strong></span>
       </div>
     </section>
 
-    <main class="card">
-      <div class="card-header">
-        <h2>Applicant Profile</h2>
-        <p>Type into any field below to see live sensitivity classification.</p>
+    <main class="form-workspace">
+      <div class="section-head">
+        <h2>Your application</h2>
+        <p>Sensitive fields are tagged as you type so raw identifiers never leave this browser.</p>
       </div>
 
       <form id="loan-form" novalidate>
         <div class="field-grid">
           <div class="field-row">
             <div class="field-top">
-              <label for="name">Full Name</label>
-              <span class="badge badge-low" id="badge-name" data-level="low">LOW · Empty — type a value to classify</span>
+              <label for="name">Full name</label>
+              <span class="badge badge-low" id="badge-name" data-level="low">Empty — enter a value</span>
             </div>
-            <input type="text" id="name" name="name" placeholder="e.g. Priya Sharma" autocomplete="off" aria-describedby="error-name" />
+            <input type="text" id="name" name="name" placeholder="Priya Sharma" autocomplete="off" aria-describedby="error-name" />
             <span class="field-error hidden" id="error-name" role="alert"></span>
           </div>
 
           <div class="field-row">
             <div class="field-top">
-              <label for="phone">Phone Number</label>
-              <span class="badge badge-low" id="badge-phone" data-level="low">LOW · Empty — type a value to classify</span>
+              <label for="phone">Phone number</label>
+              <span class="badge badge-low" id="badge-phone" data-level="low">Empty — enter a value</span>
             </div>
-            <input type="tel" id="phone" name="phone" placeholder="e.g. 9876543210" autocomplete="off" aria-describedby="error-phone" />
+            <input type="tel" id="phone" name="phone" placeholder="9876543210" autocomplete="off" aria-describedby="error-phone" />
             <span class="field-error hidden" id="error-phone" role="alert"></span>
           </div>
 
           <div class="field-row">
             <div class="field-top">
-              <label for="aadhaar">Aadhaar Number</label>
-              <span class="badge badge-low" id="badge-aadhaar" data-level="low">LOW · Empty — type a value to classify</span>
+              <label for="aadhaar">Aadhaar number</label>
+              <span class="badge badge-low" id="badge-aadhaar" data-level="low">Empty — enter a value</span>
             </div>
-            <input type="text" id="aadhaar" name="aadhaar" placeholder="e.g. 234567890123" autocomplete="off" aria-describedby="error-aadhaar" />
+            <input type="text" id="aadhaar" name="aadhaar" placeholder="234567890123" autocomplete="off" aria-describedby="error-aadhaar" />
             <span class="field-error hidden" id="error-aadhaar" role="alert"></span>
           </div>
 
           <div class="field-row">
             <div class="field-top">
-              <label for="pan">PAN Number</label>
-              <span class="badge badge-low" id="badge-pan" data-level="low">LOW · Empty — type a value to classify</span>
+              <label for="pan">PAN</label>
+              <span class="badge badge-low" id="badge-pan" data-level="low">Empty — enter a value</span>
             </div>
-            <input type="text" id="pan" name="pan" placeholder="e.g. ABCDE1234F" autocomplete="off" aria-describedby="error-pan" />
+            <input type="text" id="pan" name="pan" placeholder="ABCDE1234F" autocomplete="off" aria-describedby="error-pan" />
             <span class="field-error hidden" id="error-pan" role="alert"></span>
           </div>
 
           <div class="field-row">
             <div class="field-top">
-              <label for="monthlyIncome">Monthly Income (₹)</label>
-              <span class="badge badge-low" id="badge-monthlyIncome" data-level="low">LOW · Empty — type a value to classify</span>
+              <label for="monthlyIncome">Monthly income (₹)</label>
+              <span class="badge badge-low" id="badge-monthlyIncome" data-level="low">Empty — enter a value</span>
             </div>
-            <input type="number" id="monthlyIncome" name="monthlyIncome" min="0" placeholder="e.g. 82000" aria-describedby="error-monthlyIncome" />
+            <input type="number" id="monthlyIncome" name="monthlyIncome" min="0" placeholder="82000" aria-describedby="error-monthlyIncome" />
             <span class="field-error hidden" id="error-monthlyIncome" role="alert"></span>
           </div>
 
           <div class="field-row">
             <div class="field-top">
               <label for="monthlyEmis">Monthly EMIs (₹)</label>
-              <span class="badge badge-low" id="badge-monthlyEmis" data-level="low">LOW · Empty — type a value to classify</span>
+              <span class="badge badge-low" id="badge-monthlyEmis" data-level="low">Empty — enter a value</span>
             </div>
-            <input type="number" id="monthlyEmis" name="monthlyEmis" min="0" placeholder="e.g. 18000" aria-describedby="error-monthlyEmis" />
+            <input type="number" id="monthlyEmis" name="monthlyEmis" min="0" placeholder="18000" aria-describedby="error-monthlyEmis" />
             <span class="field-error hidden" id="error-monthlyEmis" role="alert"></span>
           </div>
 
           <div class="field-row">
             <div class="field-top">
               <label for="age">Age</label>
-              <span class="badge badge-low" id="badge-age" data-level="low">LOW · Empty — type a value to classify</span>
+              <span class="badge badge-low" id="badge-age" data-level="low">Empty — enter a value</span>
             </div>
-            <input type="number" id="age" name="age" min="18" max="100" placeholder="e.g. 29" aria-describedby="error-age" />
+            <input type="number" id="age" name="age" min="18" max="100" placeholder="29" aria-describedby="error-age" />
             <span class="field-error hidden" id="error-age" role="alert"></span>
           </div>
 
           <div class="field-row">
             <div class="field-top">
-              <label for="loanAmount">Loan Amount (₹)</label>
-              <span class="badge badge-low" id="badge-loanAmount" data-level="low">LOW · Empty — type a value to classify</span>
+              <label for="loanAmount">Loan amount (₹)</label>
+              <span class="badge badge-low" id="badge-loanAmount" data-level="low">Empty — enter a value</span>
             </div>
-            <input type="number" id="loanAmount" name="loanAmount" min="0" placeholder="e.g. 1500000" aria-describedby="error-loanAmount" />
+            <input type="number" id="loanAmount" name="loanAmount" min="0" placeholder="1500000" aria-describedby="error-loanAmount" />
             <span class="field-error hidden" id="error-loanAmount" role="alert"></span>
           </div>
 
           <div class="field-row field-full">
             <div class="field-top">
-              <label for="medicalCondition">Medical Condition <span class="optional">(optional)</span></label>
-              <span class="badge badge-low" id="badge-medicalCondition" data-level="low">LOW · Optional field (not provided)</span>
+              <label for="medicalCondition">Medical condition <span class="optional">(optional)</span></label>
+              <span class="badge badge-low" id="badge-medicalCondition" data-level="low">Optional — not provided</span>
             </div>
             <input type="text" id="medicalCondition" name="medicalCondition" placeholder="Leave blank if none" autocomplete="off" aria-describedby="error-medicalCondition" />
             <span class="field-error hidden" id="error-medicalCondition" role="alert"></span>
@@ -138,137 +144,138 @@
           </div>
           <button type="submit" id="check-btn" class="btn-primary">
             <span class="spinner hidden" id="check-spinner" aria-hidden="true"></span>
-            <span id="check-btn-label">Check Eligibility</span>
+            <span id="check-btn-label">Check eligibility</span>
           </button>
         </div>
       </form>
     </main>
 
-    <section class="card transparency-panel hidden" id="transparency-panel" aria-label="What stays vs what leaves" aria-live="polite">
-      <div class="card-header">
+    <!-- Hero Panel: Redacted Shadow Dossier -->
+    <section class="shadow-hero hidden" id="transparency-panel" aria-label="What stays vs what leaves" aria-live="polite">
+      <div class="hero-head">
         <h2>What stays vs what leaves</h2>
-        <p>Live side-by-side proof of what remained on your device versus what left the browser.</p>
+        <p>Your real application stays inside this browser. The lender receives only the redacted shadow on the right.</p>
       </div>
 
-      <div class="split-grid">
-        <div class="split-col split-local">
-          <div class="split-col-header">
-            <h3>Stays on your device</h3>
-            <span class="split-tag split-tag-local">Local Raw Data</span>
+      <div class="dossier-split">
+        <div class="dossier-pane dossier-local">
+          <div class="pane-header">
+            <h3>Kept on your device</h3>
+            <span class="pane-tag pane-tag-red">Never transmitted</span>
           </div>
-          <ul id="local-fields-list" class="local-fields-list"></ul>
+          <ul id="local-fields-list" class="dossier-list"></ul>
         </div>
 
-        <div class="split-transforms" aria-label="Minimization transformations">
-          <div class="transforms-header">Transformations</div>
-          <ul id="transform-arrows-list" class="transform-arrows-list"></ul>
-        </div>
-
-        <div class="split-col split-remote">
-          <div class="split-col-header">
-            <h3>Sent to server</h3>
-            <span class="split-tag split-tag-remote" id="sent-payload-tag">POST /api/score</span>
+        <div class="dossier-pane dossier-shadow">
+          <div class="pane-header">
+            <h3>Shared with the lender</h3>
+            <span class="pane-tag pane-tag-teal" id="sent-payload-tag">Sent to server</span>
           </div>
-          <pre id="sent-payload-json" class="json-viewer"></pre>
+          <ul id="transform-arrows-list" class="dossier-list"></ul>
+          <div class="payload-inspect">
+            <div class="payload-inspect-label">Exact JSON body sent</div>
+            <pre id="sent-payload-json" class="json-viewer"></pre>
+          </div>
         </div>
       </div>
 
-      <div class="transparency-stats" id="transparency-stats">
-        <div class="stat-pill">
-          <span class="stat-label">Fields (Collected → Sent)</span>
+      <div class="dossier-stats" id="transparency-stats">
+        <div class="stat-cell">
+          <span class="stat-label">Fields shared</span>
           <strong class="stat-value" id="stat-fields">9 → 0</strong>
         </div>
-        <div class="stat-pill">
-          <span class="stat-label">Fields Withheld</span>
+        <div class="stat-cell">
+          <span class="stat-label">Fields withheld</span>
           <strong class="stat-value" id="stat-withheld">0</strong>
         </div>
-        <div class="stat-pill">
-          <span class="stat-label">Payload Size (Raw → Sent)</span>
-          <strong class="stat-value" id="stat-bytes">0 B → 0 B (0% saved)</strong>
+        <div class="stat-cell">
+          <span class="stat-label">Data reduction</span>
+          <strong class="stat-value" id="stat-bytes">0 B → 0 B (0% smaller)</strong>
         </div>
-        <div class="stat-pill">
-          <span class="stat-label">Raw Sensitive Values Sent</span>
+        <div class="stat-cell">
+          <span class="stat-label">Raw PII leaked</span>
           <strong class="stat-value stat-safe" id="stat-leaks">0</strong>
         </div>
       </div>
 
-      <div class="timeline-wrap">
-        <h3>Execution Timeline</h3>
+      <div class="timeline-block">
+        <h3>Step trace</h3>
         <ol id="execution-timeline" class="execution-timeline"></ol>
       </div>
     </section>
 
-    <section class="card result-panel hidden" id="result-panel" aria-label="Result" aria-live="polite">
-      <div class="result-header">
+    <!-- Eligibility Outcome Strips -->
+    <section class="outcome-strip hidden" id="final-result-panel" aria-label="Eligibility outcome" aria-live="polite">
+      <div class="outcome-head">
         <div>
-          <h2>Result</h2>
-          <p class="compute-time" id="compute-time">computed locally in 0.00 ms</p>
+          <h2>Eligibility outcome</h2>
+          <p class="final-source" id="final-source-label">Scored remotely on minimized shadow</p>
         </div>
-        <span class="result-badge" id="result-status-badge">ELIGIBLE</span>
-      </div>
-
-      <div class="result-metrics">
-        <div class="metric-box">
-          <span class="metric-label">Decision</span>
-          <strong class="metric-value" id="result-eligible">—</strong>
-        </div>
-        <div class="metric-box">
-          <span class="metric-label">Debt-to-Income (DTI)</span>
-          <strong class="metric-value" id="result-dti">—</strong>
-        </div>
-        <div class="metric-box">
-          <span class="metric-label">Local Risk Score</span>
-          <strong class="metric-value" id="result-score">—</strong>
-        </div>
-      </div>
-
-      <div class="result-reasons-wrap">
-        <h3>Outcome Breakdown</h3>
-        <ul id="result-reasons" class="result-reasons"></ul>
-      </div>
-    </section>
-
-    <section class="card final-result-panel hidden" id="final-result-panel" aria-label="Final result" aria-live="polite">
-      <div class="result-header">
-        <div>
-          <h2>Final result</h2>
-          <p class="final-source" id="final-source-label">Scored remotely on minimized data</p>
-        </div>
-        <span class="result-badge" id="final-decision-badge">APPROVED</span>
+        <span class="outcome-pill" id="final-decision-badge">Approved</span>
       </div>
 
       <div id="final-fallback-note" class="alert-warning hidden" role="status"></div>
 
-      <div class="result-metrics">
-        <div class="metric-box">
-          <span class="metric-label">Applicant (Matched Locally)</span>
+      <div class="outcome-metrics">
+        <div class="metric-cell">
+          <span class="metric-label">Applicant (matched on device)</span>
           <strong class="metric-value" id="final-applicant-name">—</strong>
         </div>
-        <div class="metric-box">
-          <span class="metric-label">Final Score</span>
+        <div class="metric-cell">
+          <span class="metric-label">Lender score</span>
           <strong class="metric-value" id="final-score">—</strong>
         </div>
-        <div class="metric-box">
-          <span class="metric-label">Matched Session Token</span>
+        <div class="metric-cell">
+          <span class="metric-label">Session token</span>
           <strong class="metric-value mono-value" id="final-token">—</strong>
         </div>
       </div>
 
-      <div class="result-reasons-wrap">
-        <h3>Scoring Factors</h3>
-        <ul id="final-factors" class="result-reasons"></ul>
+      <div class="reasons-block">
+        <h3>Scoring factors</h3>
+        <ul id="final-factors" class="reasons-list"></ul>
       </div>
     </section>
 
-    <section class="card decision-panel" aria-label="Execution Decisions">
-      <div class="card-header">
+    <section class="outcome-strip outcome-local-strip hidden" id="result-panel" aria-label="On-device check" aria-live="polite">
+      <div class="outcome-head">
+        <div>
+          <h2>On-device pre-check</h2>
+          <p class="compute-time" id="compute-time">computed on your device in 0.00 ms</p>
+        </div>
+        <span class="outcome-pill" id="result-status-badge">Eligible</span>
+      </div>
+
+      <div class="outcome-metrics">
+        <div class="metric-cell">
+          <span class="metric-label">Device decision</span>
+          <strong class="metric-value" id="result-eligible">—</strong>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Debt-to-income ratio</span>
+          <strong class="metric-value" id="result-dti">—</strong>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">On-device risk score</span>
+          <strong class="metric-value" id="result-score">—</strong>
+        </div>
+      </div>
+
+      <div class="reasons-block">
+        <h3>Local breakdown</h3>
+        <ul id="result-reasons" class="reasons-list"></ul>
+      </div>
+    </section>
+
+    <section class="technical-drawer" aria-label="Execution Decisions">
+      <div class="section-head">
         <h2>Execution Decisions</h2>
-        <p>Live routing per computation based on input sensitivity, model need, and connectivity.</p>
+        <p>Live routing policy per computation for sensitivity, model requirement, and connectivity.</p>
       </div>
       <ul id="decision-log" class="decision-log"></ul>
     </section>
 
-    <footer class="app-footer">
+    <footer class="site-footer">
       <p>Demo uses fake data. No data is stored.</p>
     </footer>
   </div>
