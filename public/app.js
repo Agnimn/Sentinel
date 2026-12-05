@@ -973,8 +973,6 @@
           timestamp: formatStepTimestamp(),
         });
 
-        const localFallbackScore = Math.max(0, Math.min(100, 100 - result.localRiskScore));
-        const localFallbackDecision = result.localEligible ? 'approved' : 'declined';
         let remoteSent = false;
 
         if (riskDecision.target === 'remote') {
@@ -1015,13 +1013,14 @@
               fallbackMessage: '',
             });
           } catch (remoteErr) {
+            const cachedScore = window.DataShadowScoring.scoreMinimized(minimized.payload);
             timelineSteps.push({
               label: 'Remote score (skipped — unreachable)',
               status: 'skipped',
               timestamp: formatStepTimestamp(),
             });
             timelineSteps.push({
-              label: 'Result (local fallback)',
+              label: 'Result (cached model)',
               status: 'local',
               timestamp: formatStepTimestamp(),
             });
@@ -1029,23 +1028,24 @@
             const matchedName = sessionTokenNames.get(minimized.payload.token);
             renderFinalResultCard({
               applicantName: matchedName,
-              score: localFallbackScore,
-              decision: localFallbackDecision,
-              factors: result.reasons,
+              score: cachedScore.score,
+              decision: cachedScore.decision,
+              factors: cachedScore.factors,
               token: minimized.payload.token,
-              sourceText: 'Scored locally',
+              sourceText: 'Scored on your device using the cached model',
               isRemote: false,
               fallbackMessage: 'Server unreachable - used local result',
             });
           }
         } else {
+          const cachedScore = window.DataShadowScoring.scoreMinimized(minimized.payload);
           timelineSteps.push({
             label: 'Remote score (skipped — offline)',
             status: 'skipped',
             timestamp: formatStepTimestamp(),
           });
           timelineSteps.push({
-            label: 'Result (local)',
+            label: 'Result (cached model)',
             status: 'local',
             timestamp: formatStepTimestamp(),
           });
@@ -1053,11 +1053,11 @@
           const matchedName = sessionTokenNames.get(minimized.payload.token);
           renderFinalResultCard({
             applicantName: matchedName,
-            score: localFallbackScore,
-            decision: localFallbackDecision,
-            factors: result.reasons,
+            score: cachedScore.score,
+            decision: cachedScore.decision,
+            factors: cachedScore.factors,
             token: minimized.payload.token,
-            sourceText: 'Scored locally',
+            sourceText: 'Scored on your device using the cached model',
             isRemote: false,
             fallbackMessage: 'Server unreachable - used local result',
           });
