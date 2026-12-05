@@ -2,7 +2,7 @@
 
 **Your data stays on your device. The server only sees a shadow.**
 
-> **Live Demo:** `https://sentinel-web.onrender.com` *(replace with your deployed Render URL)*
+
 
 ## The Problem
 
