@@ -1,7 +1,7 @@
 {
-  "name": "datashadow-web",
+  "name": "sentinel-web",
   "version": "1.0.0",
-  "description": "Browser-first loan eligibility app where sensitive data stays on-device and the server only scores minimized derived bands.",
+  "description": "Browser first loan eligibility app where sensitive data stays on device and the server only scores minimized derived bands.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: datashadow-web
+    name: sentinel-web
     runtime: node
     plan: free
     buildCommand: npm install

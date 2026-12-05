@@ -1,5 +1,5 @@
 /**
- * DataShadow Web — Data Minimization Layer (Phase 4)
+ * Sentinel Web: Data Minimization Layer (Phase 4)
  *
  * Converts raw applicant inputs into derived bands, a salted pseudonymous ID,
  * and an ephemeral session token so no raw PII or exact financial amounts
@@ -264,6 +264,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    global.DataShadowMinimizer = api;
+    global.SentinelMinimizer = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,8 +1,8 @@
 /**
- * DataShadow Web — Main App Wiring (Phases 1–3)
+ * Sentinel Web: Main App Wiring (Phases 1 to 8)
  *
  * Connects form inputs, sensitivity classifier, execution router, and local
- * Web Worker compute so full eligibility results run in-browser even offline.
+ * Web Worker compute so full eligibility results run in browser even offline.
  */
 
 (function () {
@@ -430,14 +430,14 @@
    * @param {Record<string, { level: string, reason: string }>} fieldLevels
    */
   function renderExecutionDecisions(fieldLevels) {
-    if (!decisionLogEl || !window.DataShadowRouter) return;
+    if (!decisionLogEl || !window.SentinelRouter) return;
 
     const isOnline = getEffectiveOnline();
-    const computations = window.DataShadowRouter.COMPUTATIONS;
+    const computations = window.SentinelRouter.COMPUTATIONS;
     decisionLogEl.textContent = '';
 
     for (const comp of computations) {
-      const decision = window.DataShadowRouter.decideExecution(
+      const decision = window.SentinelRouter.decideExecution(
         comp,
         fieldLevels,
         isOnline,
@@ -458,7 +458,7 @@
 
       const text = document.createElement('span');
       text.className = 'decision-line';
-      text.textContent = `${comp.id.toUpperCase()} (${comp.label}) -> ${targetUpper}: ${decision.reason}`;
+      text.textContent = `${comp.id.toUpperCase()} (${comp.label}): ${targetUpper}, ${decision.reason}`;
 
       const meta = document.createElement('div');
       meta.className = 'decision-meta';
@@ -493,7 +493,7 @@
    */
   function refreshApp() {
     const values = getFormValues();
-    const results = window.DataShadowClassifier.classifyForm(values);
+    const results = window.SentinelClassifier.classifyForm(values);
 
     const counts = { high: 0, medium: 0, low: 0 };
 
@@ -578,7 +578,7 @@
 
     finalApplicantNameEl.textContent = options.applicantName || 'Applicant';
     finalScoreEl.textContent = `${options.score} / 100`;
-    finalTokenEl.textContent = options.token || '—';
+    finalTokenEl.textContent = options.token || 'Pending';
 
     finalFactorsEl.textContent = '';
     for (const factor of options.factors || []) {
@@ -684,7 +684,7 @@
    */
   function computeRawLeakCount(payload, rawValues) {
     try {
-      window.DataShadowMinimizer.assertNoRawLeak(payload, rawValues);
+      window.SentinelMinimizer.assertNoRawLeak(payload, rawValues);
       return 0;
     } catch (err) {
       return 1;
@@ -780,7 +780,7 @@
 
         const fromSpan = document.createElement('span');
         fromSpan.className = 'shadow-from';
-        fromSpan.textContent = fieldName === 'aadhaar' ? '12-digit ID' : String(transform.from);
+        fromSpan.textContent = fieldName === 'aadhaar' ? '12 digit ID' : String(transform.from);
 
         const arrowSpan = document.createElement('span');
         arrowSpan.className = 'shadow-arrow';
@@ -942,7 +942,7 @@
     try {
       const timelineSteps = [];
 
-      const fieldLevels = window.DataShadowClassifier.classifyForm(values);
+      const fieldLevels = window.SentinelClassifier.classifyForm(values);
       timelineSteps.push({
         label: 'Classified',
         status: 'local',
@@ -954,28 +954,28 @@
       const elapsedMs = performance.now() - startTime;
       renderResultCard(result, elapsedMs);
 
-      if (window.DataShadowMinimizer) {
-        const minimized = await window.DataShadowMinimizer.minimize(
+      if (window.SentinelMinimizer) {
+        const minimized = await window.SentinelMinimizer.minimize(
           values,
           result,
           fieldLevels
         );
-        window.DataShadowMinimizer.assertNoRawLeak(minimized.payload, values);
+        window.SentinelMinimizer.assertNoRawLeak(minimized.payload, values);
 
         // Keep token -> name mapping strictly in browser memory
         sessionTokenNames.set(minimized.payload.token, values.name);
         lastPayloadBytes = minimized.bytesSent;
 
         // Log only the minimized payload (never raw inputs or transformations)
-        console.log('[DataShadow] Minimized payload:', minimized.payload);
+        console.log('[Sentinel] Minimized payload:', minimized.payload);
         renderExecutionDecisions(fieldLevels);
 
         // Route the final risk score computation (remote if online & minimized)
-        const riskComp = window.DataShadowRouter.COMPUTATIONS.find(function (c) {
+        const riskComp = window.SentinelRouter.COMPUTATIONS.find(function (c) {
           return c.id === 'risk';
         });
         const riskDecision = riskComp
-          ? window.DataShadowRouter.decideExecution(
+          ? window.SentinelRouter.decideExecution(
               riskComp,
               fieldLevels,
               getEffectiveOnline(),
@@ -1039,9 +1039,9 @@
               fallbackMessage: '',
             });
           } catch (remoteErr) {
-            const cachedScore = window.DataShadowScoring.scoreMinimized(minimized.payload);
+            const cachedScore = window.SentinelScoring.scoreMinimized(minimized.payload);
             timelineSteps.push({
-              label: 'Remote score (skipped — unreachable)',
+              label: 'Remote score (skipped, unreachable)',
               status: 'skipped',
               timestamp: formatStepTimestamp(),
             });
@@ -1060,13 +1060,13 @@
               token: minimized.payload.token,
               sourceText: 'Scored on your device using the cached model',
               isRemote: false,
-              fallbackMessage: 'Server unreachable - used local result',
+              fallbackMessage: 'Server unreachable, used local result',
             });
           }
         } else {
-          const cachedScore = window.DataShadowScoring.scoreMinimized(minimized.payload);
+          const cachedScore = window.SentinelScoring.scoreMinimized(minimized.payload);
           timelineSteps.push({
-            label: 'Remote score (skipped — offline)',
+            label: 'Remote score (skipped, offline)',
             status: 'skipped',
             timestamp: formatStepTimestamp(),
           });
@@ -1085,7 +1085,7 @@
             token: minimized.payload.token,
             sourceText: 'Scored on your device using the cached model',
             isRemote: false,
-            fallbackMessage: 'Server unreachable - used local result',
+            fallbackMessage: 'Server unreachable, used local result',
           });
         }
 
@@ -1146,6 +1146,15 @@
    */
   function registerOfflineServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
+
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let refreshing = false;
+
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
 
     navigator.serviceWorker
       .register('/sw.js')

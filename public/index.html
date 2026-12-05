@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DataShadow — Private Loan Eligibility</title>
+  <title>Sentinel Private Loan Eligibility</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="hero-aura">
     <div class="page-shell">
       <header class="site-header">
-        <span class="wordmark">DataShadow</span>
+        <span class="wordmark">Sentinel</span>
         <div class="header-actions">
           <span class="offline-ready-badge hidden" id="offline-ready-badge">Works offline</span>
           <span class="conn-badge status-online" id="network-badge" role="status" aria-live="polite">Online</span>
@@ -51,7 +51,7 @@
           <div class="field-row">
             <div class="field-top">
               <label for="name">Full name</label>
-              <span class="badge badge-low" id="badge-name" data-level="low">Empty — enter a value</span>
+              <span class="badge badge-low" id="badge-name" data-level="low">Empty, enter a value</span>
             </div>
             <input type="text" id="name" name="name" placeholder="Priya Sharma" autocomplete="off" aria-describedby="error-name" />
             <span class="field-error hidden" id="error-name" role="alert"></span>
@@ -60,7 +60,7 @@
           <div class="field-row">
             <div class="field-top">
               <label for="phone">Phone number</label>
-              <span class="badge badge-low" id="badge-phone" data-level="low">Empty — enter a value</span>
+              <span class="badge badge-low" id="badge-phone" data-level="low">Empty, enter a value</span>
             </div>
             <input type="tel" id="phone" name="phone" placeholder="9876543210" autocomplete="off" aria-describedby="error-phone" />
             <span class="field-error hidden" id="error-phone" role="alert"></span>
@@ -69,7 +69,7 @@
           <div class="field-row">
             <div class="field-top">
               <label for="aadhaar">Aadhaar number</label>
-              <span class="badge badge-low" id="badge-aadhaar" data-level="low">Empty — enter a value</span>
+              <span class="badge badge-low" id="badge-aadhaar" data-level="low">Empty, enter a value</span>
             </div>
             <input type="text" id="aadhaar" name="aadhaar" placeholder="234567890123" autocomplete="off" aria-describedby="error-aadhaar" />
             <span class="field-error hidden" id="error-aadhaar" role="alert"></span>
@@ -78,7 +78,7 @@
           <div class="field-row">
             <div class="field-top">
               <label for="pan">PAN</label>
-              <span class="badge badge-low" id="badge-pan" data-level="low">Empty — enter a value</span>
+              <span class="badge badge-low" id="badge-pan" data-level="low">Empty, enter a value</span>
             </div>
             <input type="text" id="pan" name="pan" placeholder="ABCDE1234F" autocomplete="off" aria-describedby="error-pan" />
             <span class="field-error hidden" id="error-pan" role="alert"></span>
@@ -87,7 +87,7 @@
           <div class="field-row">
             <div class="field-top">
               <label for="monthlyIncome">Monthly income (₹)</label>
-              <span class="badge badge-low" id="badge-monthlyIncome" data-level="low">Empty — enter a value</span>
+              <span class="badge badge-low" id="badge-monthlyIncome" data-level="low">Empty, enter a value</span>
             </div>
             <input type="number" id="monthlyIncome" name="monthlyIncome" min="0" placeholder="82000" aria-describedby="error-monthlyIncome" />
             <span class="field-error hidden" id="error-monthlyIncome" role="alert"></span>
@@ -96,7 +96,7 @@
           <div class="field-row">
             <div class="field-top">
               <label for="monthlyEmis">Monthly EMIs (₹)</label>
-              <span class="badge badge-low" id="badge-monthlyEmis" data-level="low">Empty — enter a value</span>
+              <span class="badge badge-low" id="badge-monthlyEmis" data-level="low">Empty, enter a value</span>
             </div>
             <input type="number" id="monthlyEmis" name="monthlyEmis" min="0" placeholder="18000" aria-describedby="error-monthlyEmis" />
             <span class="field-error hidden" id="error-monthlyEmis" role="alert"></span>
@@ -105,7 +105,7 @@
           <div class="field-row">
             <div class="field-top">
               <label for="age">Age</label>
-              <span class="badge badge-low" id="badge-age" data-level="low">Empty — enter a value</span>
+              <span class="badge badge-low" id="badge-age" data-level="low">Empty, enter a value</span>
             </div>
             <input type="number" id="age" name="age" min="18" max="100" placeholder="29" aria-describedby="error-age" />
             <span class="field-error hidden" id="error-age" role="alert"></span>
@@ -114,7 +114,7 @@
           <div class="field-row">
             <div class="field-top">
               <label for="loanAmount">Loan amount (₹)</label>
-              <span class="badge badge-low" id="badge-loanAmount" data-level="low">Empty — enter a value</span>
+              <span class="badge badge-low" id="badge-loanAmount" data-level="low">Empty, enter a value</span>
             </div>
             <input type="number" id="loanAmount" name="loanAmount" min="0" placeholder="1500000" aria-describedby="error-loanAmount" />
             <span class="field-error hidden" id="error-loanAmount" role="alert"></span>
@@ -123,7 +123,7 @@
           <div class="field-row field-full">
             <div class="field-top">
               <label for="medicalCondition">Medical condition <span class="optional">(optional)</span></label>
-              <span class="badge badge-low" id="badge-medicalCondition" data-level="low">Optional — not provided</span>
+              <span class="badge badge-low" id="badge-medicalCondition" data-level="low">Optional, not provided</span>
             </div>
             <input type="text" id="medicalCondition" name="medicalCondition" placeholder="Leave blank if none" autocomplete="off" aria-describedby="error-medicalCondition" />
             <span class="field-error hidden" id="error-medicalCondition" role="alert"></span>
@@ -222,15 +222,15 @@
       <div class="tile-grid">
         <div class="tile-item">
           <span class="tile-label">Applicant (matched on device)</span>
-          <strong class="tile-value" id="final-applicant-name">—</strong>
+          <strong class="tile-value" id="final-applicant-name">Pending</strong>
         </div>
         <div class="tile-item">
           <span class="tile-label">Lender score (higher is better)</span>
-          <strong class="tile-value" id="final-score">—</strong>
+          <strong class="tile-value" id="final-score">Pending</strong>
         </div>
         <div class="tile-item">
           <span class="tile-label">Session token</span>
-          <strong class="tile-value mono-value" id="final-token">—</strong>
+          <strong class="tile-value mono-value" id="final-token">Pending</strong>
         </div>
       </div>
 
@@ -240,10 +240,10 @@
       </div>
     </section>
 
-    <section class="outcome-section outcome-local-section hidden" id="result-panel" aria-label="On-device pre-check" aria-live="polite">
+    <section class="outcome-section outcome-local-section hidden" id="result-panel" aria-label="Local device precheck" aria-live="polite">
       <div class="outcome-head">
         <div>
-          <h2>On-device pre-check</h2>
+          <h2>Local device precheck</h2>
           <p class="compute-time" id="compute-time">computed on your device in 0.00 ms</p>
         </div>
         <span class="badge result-badge-eligible" id="result-status-badge">Eligible</span>
@@ -251,16 +251,16 @@
 
       <div class="tile-grid">
         <div class="tile-item">
-          <span class="tile-label">Pre-check status</span>
-          <strong class="tile-value" id="result-eligible">—</strong>
+          <span class="tile-label">Precheck status</span>
+          <strong class="tile-value" id="result-eligible">Pending</strong>
         </div>
         <div class="tile-item">
-          <span class="tile-label">Debt-to-income ratio</span>
-          <strong class="tile-value" id="result-dti">—</strong>
+          <span class="tile-label">Debt to income ratio</span>
+          <strong class="tile-value" id="result-dti">Pending</strong>
         </div>
         <div class="tile-item">
-          <span class="tile-label">Pre-check risk (lower is safer)</span>
-          <strong class="tile-value" id="result-score">—</strong>
+          <span class="tile-label">Precheck risk (lower is safer)</span>
+          <strong class="tile-value" id="result-score">Pending</strong>
         </div>
       </div>
 

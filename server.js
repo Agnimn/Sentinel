@@ -1,5 +1,5 @@
 /**
- * DataShadow Web — Express Backend & Remote Scoring (Phase 5)
+ * Sentinel Web: Express Backend & Remote Scoring (Phase 5)
  *
  * Serves /public static files and exposes:
  *   GET  /api/health  -> { ok: true }
@@ -120,5 +120,5 @@ app.post('/api/score', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`DataShadow Web server listening on http://localhost:${PORT}`);
+  console.log(`Sentinel server listening on http://localhost:${PORT}`);
 });

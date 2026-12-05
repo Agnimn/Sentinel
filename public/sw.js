@@ -1,5 +1,5 @@
 /**
- * DataShadow Web — Minimal Offline Service Worker
+ * Sentinel Web: Minimal Offline Service Worker
  *
  * Pre-caches static frontend assets on install and serves them cache-first so
  * the app shell loads offline. Never intercepts or caches /api/* requests and
@@ -8,7 +8,7 @@
 
 'use strict';
 
-const CACHE_NAME = 'datashadow-static-v1';
+const CACHE_NAME = 'sentinel-static-v2';
 
 const STATIC_ASSETS = [
   '/',

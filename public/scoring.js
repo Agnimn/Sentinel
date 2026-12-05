@@ -1,8 +1,8 @@
 /**
- * DataShadow Web — Unified Scoring Model
+ * Sentinel Web: Unified Scoring Model
  *
  * Single source of truth for scoring minimized, derived applicant bands.
- * Used both on the Express backend (/api/score) and on-device in the browser
+ * Used both on the Express backend (/api/score) and on device in the browser
  * when offline or when the server is unreachable, ensuring identical scores
  * and decisions for the same inputs.
  */
@@ -12,10 +12,10 @@
 
   // Total max score = 100 (higher = stronger eligibility profile).
 
-  // Weight 1: Debt-to-Income bucket (max 40 pts) — strongest indicator of monthly repayment headroom
+  // Weight 1: Debt to Income bucket (max 40 pts), strongest indicator of monthly repayment headroom
   const DTI_WEIGHTS = {
     low: { points: 40, label: 'Low DTI (< 30%) gives strong repayment headroom (+40)' },
-    mid: { points: 22, label: 'Moderate DTI (30%–50%) requires balanced debt load (+22)' },
+    mid: { points: 22, label: 'Moderate DTI (30% to 50%) requires balanced debt load (+22)' },
     high: { points: 5, label: 'High DTI (> 50%) indicates tight monthly cashflow (+5)' },
   };
 
@@ -101,6 +101,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    global.DataShadowScoring = api;
+    global.SentinelScoring = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);

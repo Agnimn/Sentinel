@@ -1,5 +1,5 @@
 /**
- * DataShadow Web — Computation Classification & Execution Router (Phase 2)
+ * Sentinel Web: Computation Classification & Execution Router (Phase 2)
  *
  * Defines the app's computations and decides whether each runs locally in the
  * browser or remotely on the server based on sensitivity, connectivity, and
@@ -21,7 +21,7 @@
   const COMPUTATIONS = [
     {
       id: 'dti',
-      label: 'Debt-to-income ratio',
+      label: 'Debt to income ratio',
       inputs: ['monthlyIncome', 'monthlyEmis'],
       needsServerModel: false,
       cost: 'low',
@@ -91,15 +91,15 @@
     if (highInputs.length > 0) {
       return {
         target: 'local',
-        reason: 'inputs include high-sensitivity ' + highInputs.join(', '),
+        reason: 'inputs include high sensitivity ' + highInputs.join(', '),
       };
     }
 
-    // 3. Local-capable computations stay in the browser
+    // 3. Local capable computations stay in the browser
     if (!computation.needsServerModel) {
       return {
         target: 'local',
-        reason: 'does not need server model (local-capable, ' + computation.cost + ' cost)',
+        reason: 'does not need server model (local capable, ' + computation.cost + ' cost)',
       };
     }
 
@@ -117,7 +117,7 @@
     // 5. Safe fallback
     return {
       target: 'local',
-      reason: 'inputs are not minimized — kept local',
+      reason: 'inputs are not minimized, kept local',
     };
   }
 
@@ -129,6 +129,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    global.DataShadowRouter = api;
+    global.SentinelRouter = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
