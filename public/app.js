@@ -58,6 +58,17 @@
   const finalTokenEl = document.getElementById('final-token');
   const finalFactorsEl = document.getElementById('final-factors');
 
+  const transparencyPanelEl = document.getElementById('transparency-panel');
+  const localFieldsListEl = document.getElementById('local-fields-list');
+  const transformArrowsListEl = document.getElementById('transform-arrows-list');
+  const sentPayloadTagEl = document.getElementById('sent-payload-tag');
+  const sentPayloadJsonEl = document.getElementById('sent-payload-json');
+  const statFieldsEl = document.getElementById('stat-fields');
+  const statWithheldEl = document.getElementById('stat-withheld');
+  const statBytesEl = document.getElementById('stat-bytes');
+  const statLeaksEl = document.getElementById('stat-leaks');
+  const executionTimelineEl = document.getElementById('execution-timeline');
+
   // Local override for testing offline routing without disabling OS network
   let simulatedOffline = false;
 
@@ -487,6 +498,235 @@
   }
 
   /**
+   * Format current local clock time with milliseconds for timeline entries.
+   * @returns {string}
+   */
+  function formatStepTimestamp() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    const ms = String(now.getMilliseconds()).padStart(3, '0');
+    return `${hh}:${mm}:${ss}.${ms}`;
+  }
+
+  /**
+   * Create a small SVG lock icon for withheld raw fields.
+   * @returns {SVGElement}
+   */
+  function createLockIcon() {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('width', '12');
+    svg.setAttribute('height', '12');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-label', 'Withheld on device');
+
+    const rect = document.createElementNS(svgNS, 'rect');
+    rect.setAttribute('x', '3');
+    rect.setAttribute('y', '11');
+    rect.setAttribute('width', '18');
+    rect.setAttribute('height', '11');
+    rect.setAttribute('rx', '2');
+
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', 'M7 11V7a5 5 0 0 1 10 0v4');
+
+    svg.appendChild(rect);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  /**
+   * Render pretty-printed JSON with safe DOM-based syntax highlighting.
+   * @param {HTMLElement} container
+   * @param {object} payload
+   */
+  function renderSyntaxHighlightedJson(container, payload) {
+    container.textContent = '';
+    const jsonText = JSON.stringify(payload, null, 2);
+    const tokenPattern = /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g;
+
+    let lastIndex = 0;
+    let match;
+    while ((match = tokenPattern.exec(jsonText)) !== null) {
+      if (match.index > lastIndex) {
+        const punct = document.createElement('span');
+        punct.className = 'json-punct';
+        punct.textContent = jsonText.slice(lastIndex, match.index);
+        container.appendChild(punct);
+      }
+
+      const token = match[0];
+      const span = document.createElement('span');
+      if (token.startsWith('"')) {
+        span.className = token.endsWith(':') ? 'json-key' : 'json-string';
+      } else {
+        span.className = 'json-number';
+      }
+      span.textContent = token;
+      container.appendChild(span);
+
+      lastIndex = tokenPattern.lastIndex;
+    }
+
+    if (lastIndex < jsonText.length) {
+      const tail = document.createElement('span');
+      tail.className = 'json-punct';
+      tail.textContent = jsonText.slice(lastIndex);
+      container.appendChild(tail);
+    }
+  }
+
+  /**
+   * Compute raw sensitive leak count using assertNoRawLeak.
+   * @param {object} payload
+   * @param {Record<string, string>} rawValues
+   * @returns {number}
+   */
+  function computeRawLeakCount(payload, rawValues) {
+    try {
+      window.DataShadowMinimizer.assertNoRawLeak(payload, rawValues);
+      return 0;
+    } catch (err) {
+      return 1;
+    }
+  }
+
+  /**
+   * Render the Phase 6 "What stays vs what leaves" transparency panel.
+   */
+  function renderTransparencyPanel(info) {
+    if (!transparencyPanelEl) return;
+
+    const values = info.values;
+    const fieldLevels = info.fieldLevels;
+    const minimized = info.minimized;
+    const withheldSet = new Set(minimized.withheldFields || []);
+
+    // 1. Left column: every raw field + value + sensitivity badge + lock if withheld
+    localFieldsListEl.textContent = '';
+    for (const fieldName of FIELD_NAMES) {
+      const classification = fieldLevels[fieldName] || { level: 'low', reason: '' };
+      const rawVal = String(values[fieldName] || '').trim();
+      const isWithheld = withheldSet.has(fieldName);
+
+      const li = document.createElement('li');
+      li.className = 'local-field-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'local-field-meta';
+
+      const nameRow = document.createElement('span');
+      nameRow.className = 'local-field-name';
+      if (isWithheld) {
+        const lockWrap = document.createElement('span');
+        lockWrap.className = 'lock-icon';
+        lockWrap.title = 'Withheld — stays on device';
+        lockWrap.appendChild(createLockIcon());
+        nameRow.appendChild(lockWrap);
+      }
+      const nameText = document.createElement('span');
+      nameText.textContent = isWithheld ? `${fieldName} (withheld)` : fieldName;
+      nameRow.appendChild(nameText);
+
+      const valueSpan = document.createElement('span');
+      valueSpan.className = 'local-field-value';
+      valueSpan.textContent = rawVal || '(empty)';
+
+      meta.appendChild(nameRow);
+      meta.appendChild(valueSpan);
+
+      const badge = document.createElement('span');
+      badge.className = `local-field-badge badge-${classification.level}`;
+      badge.textContent = classification.level.toUpperCase();
+
+      li.appendChild(meta);
+      li.appendChild(badge);
+      localFieldsListEl.appendChild(li);
+    }
+
+    // 2. Middle column: transformation arrow list
+    transformArrowsListEl.textContent = '';
+    for (const t of minimized.transformations || []) {
+      const li = document.createElement('li');
+      li.className = 'transform-item';
+
+      const fieldText = document.createTextNode(`${t.field} ${t.from} `);
+      const arrow = document.createElement('span');
+      arrow.className = 'transform-arrow';
+      arrow.textContent = '->';
+      const toText = document.createTextNode(` ${t.to} `);
+      const method = document.createElement('span');
+      method.className = 'transform-method';
+      method.textContent = `(${t.method})`;
+
+      li.appendChild(fieldText);
+      li.appendChild(arrow);
+      li.appendChild(toText);
+      li.appendChild(method);
+      transformArrowsListEl.appendChild(li);
+    }
+
+    // 3. Right column: exact JSON payload
+    sentPayloadTagEl.classList.remove('split-tag-remote', 'split-tag-skipped');
+    if (info.remoteSent) {
+      sentPayloadTagEl.classList.add('split-tag-remote');
+      sentPayloadTagEl.textContent = 'POST /api/score';
+    } else {
+      sentPayloadTagEl.classList.add('split-tag-skipped');
+      sentPayloadTagEl.textContent = 'Not sent (offline / fallback)';
+    }
+    renderSyntaxHighlightedJson(sentPayloadJsonEl, minimized.payload);
+
+    // 4. Stats bar
+    const collectedCount = FIELD_NAMES.length;
+    const sentCount = Object.keys(minimized.payload || {}).length;
+    const reductionPct = minimized.bytesRaw > 0
+      ? Math.max(0, Math.round(((minimized.bytesRaw - minimized.bytesSent) / minimized.bytesRaw) * 100))
+      : 0;
+    const leakCount = computeRawLeakCount(minimized.payload, values);
+
+    statFieldsEl.textContent = `${collectedCount} → ${sentCount}`;
+    statWithheldEl.textContent = String((minimized.withheldFields || []).length);
+    statBytesEl.textContent = `${minimized.bytesRaw} B → ${minimized.bytesSent} B (${reductionPct}% saved)`;
+    statLeaksEl.textContent = String(leakCount);
+    statLeaksEl.classList.toggle('stat-safe', leakCount === 0);
+    statLeaksEl.classList.toggle('stat-danger', leakCount > 0);
+
+    // 5. Execution timeline
+    executionTimelineEl.textContent = '';
+    for (const step of info.timelineSteps || []) {
+      const li = document.createElement('li');
+      const modeClass = step.status === 'remote'
+        ? 'timeline-remote'
+        : step.status === 'skipped'
+          ? 'timeline-skipped'
+          : 'timeline-local';
+      li.className = `timeline-step ${modeClass}`;
+
+      const title = document.createElement('span');
+      title.className = 'timeline-step-title';
+      title.textContent = step.label;
+
+      const time = document.createElement('span');
+      time.className = 'timeline-step-time';
+      time.textContent = step.timestamp;
+
+      li.appendChild(title);
+      li.appendChild(time);
+      executionTimelineEl.appendChild(li);
+    }
+
+    transparencyPanelEl.classList.remove('hidden');
+  }
+
+  /**
    * Handle "Check Eligibility" form submission.
    * @param {SubmitEvent} event
    */
@@ -504,7 +744,15 @@
     if (checkBtn) checkBtn.disabled = true;
 
     try {
+      const timelineSteps = [];
+
       const fieldLevels = window.DataShadowClassifier.classifyForm(values);
+      timelineSteps.push({
+        label: 'Classified',
+        status: 'local',
+        timestamp: formatStepTimestamp(),
+      });
+
       const startTime = performance.now();
       const result = await runLocalCompute(values);
       const elapsedMs = performance.now() - startTime;
@@ -539,12 +787,31 @@
             )
           : { target: 'local', reason: 'Risk computation missing' };
 
+        timelineSteps.push({
+          label: 'Routed',
+          status: 'local',
+          timestamp: formatStepTimestamp(),
+        });
+        timelineSteps.push({
+          label: `Local compute (${elapsedMs.toFixed(1)} ms)`,
+          status: 'local',
+          timestamp: formatStepTimestamp(),
+        });
+        timelineSteps.push({
+          label: 'Minimized',
+          status: 'local',
+          timestamp: formatStepTimestamp(),
+        });
+
         const localFallbackScore = Math.max(0, Math.min(100, 100 - result.localRiskScore));
         const localFallbackDecision = result.localEligible ? 'approved' : 'declined';
+        let remoteSent = false;
 
         if (riskDecision.target === 'remote') {
+          const remoteStart = performance.now();
           try {
             const remoteData = await postRemoteScore(minimized.payload);
+            const remoteMs = performance.now() - remoteStart;
             if (
               !remoteData ||
               remoteData.token !== minimized.payload.token ||
@@ -552,6 +819,18 @@
             ) {
               throw new Error('Session token mismatch from server');
             }
+
+            remoteSent = true;
+            timelineSteps.push({
+              label: `Remote score (${remoteMs.toFixed(1)} ms)`,
+              status: 'remote',
+              timestamp: formatStepTimestamp(),
+            });
+            timelineSteps.push({
+              label: 'Result (remote)',
+              status: 'remote',
+              timestamp: formatStepTimestamp(),
+            });
 
             // Match returned token back to the user's name stored only in browser memory
             const matchedName = sessionTokenNames.get(remoteData.token);
@@ -566,6 +845,17 @@
               fallbackMessage: '',
             });
           } catch (remoteErr) {
+            timelineSteps.push({
+              label: 'Remote score (skipped — unreachable)',
+              status: 'skipped',
+              timestamp: formatStepTimestamp(),
+            });
+            timelineSteps.push({
+              label: 'Result (local fallback)',
+              status: 'local',
+              timestamp: formatStepTimestamp(),
+            });
+
             const matchedName = sessionTokenNames.get(minimized.payload.token);
             renderFinalResultCard({
               applicantName: matchedName,
@@ -579,6 +869,17 @@
             });
           }
         } else {
+          timelineSteps.push({
+            label: 'Remote score (skipped — offline)',
+            status: 'skipped',
+            timestamp: formatStepTimestamp(),
+          });
+          timelineSteps.push({
+            label: 'Result (local)',
+            status: 'local',
+            timestamp: formatStepTimestamp(),
+          });
+
           const matchedName = sessionTokenNames.get(minimized.payload.token);
           renderFinalResultCard({
             applicantName: matchedName,
@@ -591,6 +892,14 @@
             fallbackMessage: 'Server unreachable - used local result',
           });
         }
+
+        renderTransparencyPanel({
+          values: values,
+          fieldLevels: fieldLevels,
+          minimized: minimized,
+          remoteSent: remoteSent,
+          timelineSteps: timelineSteps,
+        });
       }
     } catch (err) {
       showFormError(err && err.message ? err.message : 'Unable to run local computation.');

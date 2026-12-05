@@ -21,7 +21,7 @@
         <button type="button" class="btn-toggle" id="toggle-offline-btn" aria-pressed="false">
           Simulate offline
         </button>
-        <div class="phase-pill">Phase 5 · Remote Scoring</div>
+        <div class="phase-pill">Phase 6 · Transparency Panel</div>
       </div>
     </header>
 
@@ -128,6 +128,60 @@
         </div>
       </form>
     </main>
+
+    <section class="card transparency-panel hidden" id="transparency-panel" aria-label="What stays vs what leaves" aria-live="polite">
+      <div class="card-header">
+        <h2>What stays vs what leaves</h2>
+        <p>Live side-by-side proof of what remained on your device versus what left the browser.</p>
+      </div>
+
+      <div class="split-grid">
+        <div class="split-col split-local">
+          <div class="split-col-header">
+            <h3>Stays on your device</h3>
+            <span class="split-tag split-tag-local">Local Raw Data</span>
+          </div>
+          <ul id="local-fields-list" class="local-fields-list"></ul>
+        </div>
+
+        <div class="split-transforms" aria-label="Minimization transformations">
+          <div class="transforms-header">Transformations</div>
+          <ul id="transform-arrows-list" class="transform-arrows-list"></ul>
+        </div>
+
+        <div class="split-col split-remote">
+          <div class="split-col-header">
+            <h3>Sent to server</h3>
+            <span class="split-tag split-tag-remote" id="sent-payload-tag">POST /api/score</span>
+          </div>
+          <pre id="sent-payload-json" class="json-viewer"></pre>
+        </div>
+      </div>
+
+      <div class="transparency-stats" id="transparency-stats">
+        <div class="stat-pill">
+          <span class="stat-label">Fields (Collected → Sent)</span>
+          <strong class="stat-value" id="stat-fields">9 → 0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Fields Withheld</span>
+          <strong class="stat-value" id="stat-withheld">0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Payload Size (Raw → Sent)</span>
+          <strong class="stat-value" id="stat-bytes">0 B → 0 B (0% saved)</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Raw Sensitive Values Sent</span>
+          <strong class="stat-value stat-safe" id="stat-leaks">0</strong>
+        </div>
+      </div>
+
+      <div class="timeline-wrap">
+        <h3>Execution Timeline</h3>
+        <ol id="execution-timeline" class="execution-timeline"></ol>
+      </div>
+    </section>
 
     <section class="card result-panel hidden" id="result-panel" aria-label="Result" aria-live="polite">
       <div class="result-header">
