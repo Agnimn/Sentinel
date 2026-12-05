@@ -61,6 +61,7 @@
   const countLowEl = document.getElementById('count-low');
   const decisionLogEl = document.getElementById('decision-log');
   const networkBadgeEl = document.getElementById('network-badge');
+  const offlineReadyBadgeEl = document.getElementById('offline-ready-badge');
   const toggleOfflineBtn = document.getElementById('toggle-offline-btn');
   const formErrorEl = document.getElementById('form-error');
   const fillDemoBtn = document.getElementById('fill-demo-btn');
@@ -1139,6 +1140,29 @@
     form.addEventListener('submit', handleEligibilityCheck);
   }
 
+  /**
+   * Register the offline static-asset Service Worker silently and reveal the
+   * "Works offline" badge once the cache is ready.
+   */
+  function registerOfflineServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+
+    navigator.serviceWorker
+      .register('/sw.js')
+      .then(function () {
+        return navigator.serviceWorker.ready;
+      })
+      .then(function () {
+        if (offlineReadyBadgeEl) {
+          offlineReadyBadgeEl.classList.remove('hidden');
+        }
+      })
+      .catch(function () {
+        // Service Worker unavailable (e.g. insecure origin or blocked); fail silently
+      });
+  }
+
   // Initial pass on load
   refreshApp();
+  window.addEventListener('load', registerOfflineServiceWorker);
 })();

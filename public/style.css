@@ -105,6 +105,16 @@ body {
   border: 1px solid transparent;
 }
 
+.offline-ready-badge {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+}
+
 .status-online {
   background: var(--green-bg);
   border-color: var(--green-border);
