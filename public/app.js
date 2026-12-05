@@ -722,7 +722,7 @@
       meta.appendChild(valueSpan);
 
       const badge = document.createElement('span');
-      badge.className = `row-badge badge-${classification.level}`;
+      badge.className = `badge badge-${classification.level}`;
       badge.textContent = levelNames[classification.level] || 'Safe';
 
       li.appendChild(meta);
@@ -797,12 +797,12 @@
     }
 
     // 3. Exact JSON payload sent (or held offline)
-    sentPayloadTagEl.classList.remove('pane-tag-teal', 'pane-tag-amber');
+    sentPayloadTagEl.classList.remove('badge-low', 'badge-medium');
     if (info.remoteSent) {
-      sentPayloadTagEl.classList.add('pane-tag-teal');
+      sentPayloadTagEl.classList.add('badge-low');
       sentPayloadTagEl.textContent = 'Sent to server';
     } else {
-      sentPayloadTagEl.classList.add('pane-tag-amber');
+      sentPayloadTagEl.classList.add('badge-medium');
       sentPayloadTagEl.textContent = 'Held on device (offline)';
     }
     renderSyntaxHighlightedJson(sentPayloadJsonEl, minimized.payload);

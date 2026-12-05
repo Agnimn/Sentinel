@@ -3,52 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DataShadow Web — Private Loan Eligibility</title>
+  <title>DataShadow — Private Loan Eligibility</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="hero-aura">
+    <div class="page-shell">
+      <header class="site-header">
+        <span class="wordmark">DataShadow</span>
+        <div class="header-actions">
+          <span class="conn-badge status-online" id="network-badge" role="status" aria-live="polite">Online</span>
+          <button type="button" class="btn-outline" id="toggle-offline-btn" aria-pressed="false">
+            Simulate offline
+          </button>
+        </div>
+      </header>
+
+      <section class="intro-hero">
+        <h1>Check loan eligibility without exposing your identity</h1>
+        <p class="tagline">Your data stays on your device. The server only sees a shadow.</p>
+      </section>
+    </div>
+  </div>
+
   <div class="page-shell">
-    <header class="site-header">
-      <div class="brand-block">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <rect x="3" y="4" width="11" height="16" rx="2" stroke="currentColor" stroke-width="2" />
-            <rect x="10" y="4" width="11" height="16" rx="2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2" />
-          </svg>
-        </div>
-        <div>
-          <h1>DataShadow Web</h1>
-          <p class="tagline">Your data stays on your device. The server only sees a shadow.</p>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <span class="conn-badge status-online" id="network-badge" role="status" aria-live="polite">Online</span>
-        <button type="button" class="btn-outline" id="toggle-offline-btn" aria-pressed="false">
-          Simulate offline
-        </button>
-      </div>
-    </header>
-
     <section class="sensitivity-strip" aria-label="Field sensitivity summary">
-      <div class="strip-item">
-        <span class="swatch swatch-red" aria-hidden="true"></span>
-        <span>Kept on device: <strong id="count-high">0</strong></span>
+      <div class="strip-item strip-red">
+        <span>Kept on your device: <strong id="count-high">0</strong></span>
       </div>
-      <div class="strip-item">
-        <span class="swatch swatch-amber" aria-hidden="true"></span>
+      <div class="strip-item strip-amber">
         <span>Bucketed before send: <strong id="count-medium">0</strong></span>
       </div>
-      <div class="strip-item">
-        <span class="swatch swatch-teal" aria-hidden="true"></span>
+      <div class="strip-item strip-green">
         <span>Empty or safe: <strong id="count-low">9</strong></span>
       </div>
     </section>
 
-    <main class="form-workspace">
+    <main class="form-section">
       <div class="section-head">
         <h2>Your application</h2>
-        <p>Sensitive fields are tagged as you type so raw identifiers never leave this browser.</p>
+        <p>Sensitive fields are tagged as you type so raw identifiers never leave your browser.</p>
       </div>
 
       <form id="loan-form" novalidate>
@@ -150,18 +144,18 @@
       </form>
     </main>
 
-    <!-- Hero Panel: Redacted Shadow Dossier -->
+    <!-- Centerpiece: What stays vs what leaves -->
     <section class="shadow-hero hidden" id="transparency-panel" aria-label="What stays vs what leaves" aria-live="polite">
       <div class="hero-head">
         <h2>What stays vs what leaves</h2>
-        <p>Your real application stays inside this browser. The lender receives only the redacted shadow on the right.</p>
+        <p>Your raw details stay in this browser. The lender receives only the redacted shadow on the right.</p>
       </div>
 
       <div class="dossier-split">
         <div class="dossier-pane dossier-local">
           <div class="pane-header">
             <h3>Kept on your device</h3>
-            <span class="pane-tag pane-tag-red">Never transmitted</span>
+            <span class="badge badge-high">Never transmitted</span>
           </div>
           <ul id="local-fields-list" class="dossier-list"></ul>
         </div>
@@ -169,11 +163,11 @@
         <div class="dossier-pane dossier-shadow">
           <div class="pane-header">
             <h3>Shared with the lender</h3>
-            <span class="pane-tag pane-tag-teal" id="sent-payload-tag">Sent to server</span>
+            <span class="badge badge-low" id="sent-payload-tag">Sent to server</span>
           </div>
           <ul id="transform-arrows-list" class="dossier-list"></ul>
           <div class="payload-inspect">
-            <div class="payload-inspect-label">Exact JSON body sent</div>
+            <div class="payload-inspect-label">Exact JSON payload</div>
             <pre id="sent-payload-json" class="json-viewer"></pre>
           </div>
         </div>
@@ -181,7 +175,7 @@
 
       <div class="dossier-stats" id="transparency-stats">
         <div class="stat-cell">
-          <span class="stat-label">Fields shared</span>
+          <span class="stat-label">Fields collected vs shared</span>
           <strong class="stat-value" id="stat-fields">9 → 0</strong>
         </div>
         <div class="stat-cell">
@@ -189,11 +183,11 @@
           <strong class="stat-value" id="stat-withheld">0</strong>
         </div>
         <div class="stat-cell">
-          <span class="stat-label">Data reduction</span>
+          <span class="stat-label">Bytes raw vs sent</span>
           <strong class="stat-value" id="stat-bytes">0 B → 0 B (0% smaller)</strong>
         </div>
         <div class="stat-cell">
-          <span class="stat-label">Raw PII leaked</span>
+          <span class="stat-label">Raw sensitive values sent</span>
           <strong class="stat-value stat-safe" id="stat-leaks">0</strong>
         </div>
       </div>
@@ -204,30 +198,30 @@
       </div>
     </section>
 
-    <!-- Eligibility Outcome Strips -->
-    <section class="outcome-strip hidden" id="final-result-panel" aria-label="Eligibility outcome" aria-live="polite">
+    <!-- Eligibility Outcome -->
+    <section class="outcome-section hidden" id="final-result-panel" aria-label="Eligibility outcome" aria-live="polite">
       <div class="outcome-head">
         <div>
           <h2>Eligibility outcome</h2>
           <p class="final-source" id="final-source-label">Scored remotely on minimized shadow</p>
         </div>
-        <span class="outcome-pill" id="final-decision-badge">Approved</span>
+        <span class="badge result-badge-eligible" id="final-decision-badge">Approved</span>
       </div>
 
       <div id="final-fallback-note" class="alert-warning hidden" role="status"></div>
 
-      <div class="outcome-metrics">
-        <div class="metric-cell">
-          <span class="metric-label">Applicant (matched on device)</span>
-          <strong class="metric-value" id="final-applicant-name">—</strong>
+      <div class="tile-grid">
+        <div class="tile-item">
+          <span class="tile-label">Applicant (matched on device)</span>
+          <strong class="tile-value" id="final-applicant-name">—</strong>
         </div>
-        <div class="metric-cell">
-          <span class="metric-label">Lender score</span>
-          <strong class="metric-value" id="final-score">—</strong>
+        <div class="tile-item">
+          <span class="tile-label">Lender score</span>
+          <strong class="tile-value" id="final-score">—</strong>
         </div>
-        <div class="metric-cell">
-          <span class="metric-label">Session token</span>
-          <strong class="metric-value mono-value" id="final-token">—</strong>
+        <div class="tile-item">
+          <span class="tile-label">Session token</span>
+          <strong class="tile-value mono-value" id="final-token">—</strong>
         </div>
       </div>
 
@@ -237,27 +231,27 @@
       </div>
     </section>
 
-    <section class="outcome-strip outcome-local-strip hidden" id="result-panel" aria-label="On-device check" aria-live="polite">
+    <section class="outcome-section outcome-local-section hidden" id="result-panel" aria-label="On-device pre-check" aria-live="polite">
       <div class="outcome-head">
         <div>
           <h2>On-device pre-check</h2>
           <p class="compute-time" id="compute-time">computed on your device in 0.00 ms</p>
         </div>
-        <span class="outcome-pill" id="result-status-badge">Eligible</span>
+        <span class="badge result-badge-eligible" id="result-status-badge">Eligible</span>
       </div>
 
-      <div class="outcome-metrics">
-        <div class="metric-cell">
-          <span class="metric-label">Device decision</span>
-          <strong class="metric-value" id="result-eligible">—</strong>
+      <div class="tile-grid">
+        <div class="tile-item">
+          <span class="tile-label">Device decision</span>
+          <strong class="tile-value" id="result-eligible">—</strong>
         </div>
-        <div class="metric-cell">
-          <span class="metric-label">Debt-to-income ratio</span>
-          <strong class="metric-value" id="result-dti">—</strong>
+        <div class="tile-item">
+          <span class="tile-label">Debt-to-income ratio</span>
+          <strong class="tile-value" id="result-dti">—</strong>
         </div>
-        <div class="metric-cell">
-          <span class="metric-label">On-device risk score</span>
-          <strong class="metric-value" id="result-score">—</strong>
+        <div class="tile-item">
+          <span class="tile-label">On-device risk score</span>
+          <strong class="tile-value" id="result-score">—</strong>
         </div>
       </div>
 
@@ -267,10 +261,10 @@
       </div>
     </section>
 
-    <section class="technical-drawer" aria-label="Execution Decisions">
+    <section class="technical-section" aria-label="Execution Decisions">
       <div class="section-head">
-        <h2>Execution Decisions</h2>
-        <p>Live routing policy per computation for sensitivity, model requirement, and connectivity.</p>
+        <h2>Execution decisions</h2>
+        <p>Router policy per computation for sensitivity, model requirement, and connectivity.</p>
       </div>
       <ul id="decision-log" class="decision-log"></ul>
     </section>
