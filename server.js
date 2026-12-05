@@ -105,19 +105,19 @@ function validateMinimizedPayload(body) {
   }
 
   if (!Object.prototype.hasOwnProperty.call(INCOME_WEIGHTS, body.incomeBand)) {
-    return `Invalid incomeBand: ${body.incomeBand}`;
+    return 'Invalid incomeBand value';
   }
 
   if (!Object.prototype.hasOwnProperty.call(AGE_WEIGHTS, body.ageBand)) {
-    return `Invalid ageBand: ${body.ageBand}`;
+    return 'Invalid ageBand value';
   }
 
   if (!Object.prototype.hasOwnProperty.call(LOAN_WEIGHTS, body.loanBand)) {
-    return `Invalid loanBand: ${body.loanBand}`;
+    return 'Invalid loanBand value';
   }
 
   if (!Object.prototype.hasOwnProperty.call(DTI_WEIGHTS, body.dtiBucket)) {
-    return `Invalid dtiBucket: ${body.dtiBucket}`;
+    return 'Invalid dtiBucket value';
   }
 
   if (body.pseudonymousId !== undefined) {
@@ -168,13 +168,14 @@ function scoreMinimizedProfile(payload) {
 
 // Remote scoring endpoint — accepts minimized bands only
 app.post('/api/score', (req, res) => {
-  // Log every received payload for demo visibility
-  console.log('[SERVER RECEIVED]', req.body);
-
   const validationError = validateMinimizedPayload(req.body);
   if (validationError) {
+    console.warn('[SERVER REJECTED]', validationError);
     return res.status(400).json({ error: validationError });
   }
+
+  // Log only after strict enum/key validation so raw PII can never hit server logs
+  console.log('[SERVER RECEIVED]', req.body);
 
   const scored = scoreMinimizedProfile(req.body);
   return res.json(scored);
