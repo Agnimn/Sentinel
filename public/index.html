@@ -13,15 +13,14 @@
         <span class="brand-dot" aria-hidden="true"></span>
         <div>
           <h1>DataShadow Web</h1>
-          <p class="subtitle">Browser-first loan eligibility — sensitive data stays on your device</p>
+          <p class="subtitle">Your data stays on your device. The server only sees a shadow.</p>
         </div>
       </div>
       <div class="header-controls">
-        <span class="status-badge status-online" id="network-badge">ONLINE</span>
+        <span class="status-badge status-online" id="network-badge" role="status" aria-live="polite">Online</span>
         <button type="button" class="btn-toggle" id="toggle-offline-btn" aria-pressed="false">
           Simulate offline
         </button>
-        <div class="phase-pill">Phase 6 · Transparency Panel</div>
       </div>
     </header>
 
@@ -53,7 +52,8 @@
               <label for="name">Full Name</label>
               <span class="badge badge-low" id="badge-name" data-level="low">LOW · Empty — type a value to classify</span>
             </div>
-            <input type="text" id="name" name="name" placeholder="e.g. Aarav Sharma" autocomplete="off" />
+            <input type="text" id="name" name="name" placeholder="e.g. Priya Sharma" autocomplete="off" aria-describedby="error-name" />
+            <span class="field-error hidden" id="error-name" role="alert"></span>
           </div>
 
           <div class="field-row">
@@ -61,7 +61,8 @@
               <label for="phone">Phone Number</label>
               <span class="badge badge-low" id="badge-phone" data-level="low">LOW · Empty — type a value to classify</span>
             </div>
-            <input type="tel" id="phone" name="phone" placeholder="e.g. 9876543210" autocomplete="off" />
+            <input type="tel" id="phone" name="phone" placeholder="e.g. 9876543210" autocomplete="off" aria-describedby="error-phone" />
+            <span class="field-error hidden" id="error-phone" role="alert"></span>
           </div>
 
           <div class="field-row">
@@ -69,7 +70,8 @@
               <label for="aadhaar">Aadhaar Number</label>
               <span class="badge badge-low" id="badge-aadhaar" data-level="low">LOW · Empty — type a value to classify</span>
             </div>
-            <input type="text" id="aadhaar" name="aadhaar" placeholder="e.g. 1234 5678 9012" autocomplete="off" />
+            <input type="text" id="aadhaar" name="aadhaar" placeholder="e.g. 234567890123" autocomplete="off" aria-describedby="error-aadhaar" />
+            <span class="field-error hidden" id="error-aadhaar" role="alert"></span>
           </div>
 
           <div class="field-row">
@@ -77,7 +79,8 @@
               <label for="pan">PAN Number</label>
               <span class="badge badge-low" id="badge-pan" data-level="low">LOW · Empty — type a value to classify</span>
             </div>
-            <input type="text" id="pan" name="pan" placeholder="e.g. ABCDE1234F" autocomplete="off" />
+            <input type="text" id="pan" name="pan" placeholder="e.g. ABCDE1234F" autocomplete="off" aria-describedby="error-pan" />
+            <span class="field-error hidden" id="error-pan" role="alert"></span>
           </div>
 
           <div class="field-row">
@@ -85,7 +88,8 @@
               <label for="monthlyIncome">Monthly Income (₹)</label>
               <span class="badge badge-low" id="badge-monthlyIncome" data-level="low">LOW · Empty — type a value to classify</span>
             </div>
-            <input type="number" id="monthlyIncome" name="monthlyIncome" min="0" placeholder="e.g. 85000" />
+            <input type="number" id="monthlyIncome" name="monthlyIncome" min="0" placeholder="e.g. 82000" aria-describedby="error-monthlyIncome" />
+            <span class="field-error hidden" id="error-monthlyIncome" role="alert"></span>
           </div>
 
           <div class="field-row">
@@ -93,7 +97,8 @@
               <label for="monthlyEmis">Monthly EMIs (₹)</label>
               <span class="badge badge-low" id="badge-monthlyEmis" data-level="low">LOW · Empty — type a value to classify</span>
             </div>
-            <input type="number" id="monthlyEmis" name="monthlyEmis" min="0" placeholder="e.g. 15000" />
+            <input type="number" id="monthlyEmis" name="monthlyEmis" min="0" placeholder="e.g. 18000" aria-describedby="error-monthlyEmis" />
+            <span class="field-error hidden" id="error-monthlyEmis" role="alert"></span>
           </div>
 
           <div class="field-row">
@@ -101,7 +106,8 @@
               <label for="age">Age</label>
               <span class="badge badge-low" id="badge-age" data-level="low">LOW · Empty — type a value to classify</span>
             </div>
-            <input type="number" id="age" name="age" min="18" max="100" placeholder="e.g. 28" />
+            <input type="number" id="age" name="age" min="18" max="100" placeholder="e.g. 29" aria-describedby="error-age" />
+            <span class="field-error hidden" id="error-age" role="alert"></span>
           </div>
 
           <div class="field-row">
@@ -109,7 +115,8 @@
               <label for="loanAmount">Loan Amount (₹)</label>
               <span class="badge badge-low" id="badge-loanAmount" data-level="low">LOW · Empty — type a value to classify</span>
             </div>
-            <input type="number" id="loanAmount" name="loanAmount" min="0" placeholder="e.g. 500000" />
+            <input type="number" id="loanAmount" name="loanAmount" min="0" placeholder="e.g. 1500000" aria-describedby="error-loanAmount" />
+            <span class="field-error hidden" id="error-loanAmount" role="alert"></span>
           </div>
 
           <div class="field-row field-full">
@@ -117,14 +124,22 @@
               <label for="medicalCondition">Medical Condition <span class="optional">(optional)</span></label>
               <span class="badge badge-low" id="badge-medicalCondition" data-level="low">LOW · Optional field (not provided)</span>
             </div>
-            <input type="text" id="medicalCondition" name="medicalCondition" placeholder="Leave blank if none" autocomplete="off" />
+            <input type="text" id="medicalCondition" name="medicalCondition" placeholder="Leave blank if none" autocomplete="off" aria-describedby="error-medicalCondition" />
+            <span class="field-error hidden" id="error-medicalCondition" role="alert"></span>
           </div>
         </div>
 
         <div id="form-error" class="alert-error hidden" role="alert"></div>
 
         <div class="form-actions">
-          <button type="submit" id="check-btn" class="btn-primary">Check Eligibility</button>
+          <div class="form-actions-left">
+            <button type="button" id="fill-demo-btn" class="btn-secondary">Fill demo data</button>
+            <button type="button" id="reset-btn" class="btn-ghost">Reset</button>
+          </div>
+          <button type="submit" id="check-btn" class="btn-primary">
+            <span class="spinner hidden" id="check-spinner" aria-hidden="true"></span>
+            <span id="check-btn-label">Check Eligibility</span>
+          </button>
         </div>
       </form>
     </main>
@@ -252,6 +267,10 @@
       </div>
       <ul id="decision-log" class="decision-log"></ul>
     </section>
+
+    <footer class="app-footer">
+      <p>Demo uses fake data. No data is stored.</p>
+    </footer>
   </div>
 
   <script src="classifier.js"></script>

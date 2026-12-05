@@ -212,6 +212,7 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+  min-width: 0;
 }
 
 .field-full {
@@ -251,23 +252,37 @@ input {
 }
 
 input::placeholder {
-  color: #64748b;
+  color: #8193ad;
 }
 
-input:focus {
+input:focus,
+input:focus-visible {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field-error {
+  font-size: 0.78rem;
+  color: var(--high-text);
+  line-height: 1.35;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   font-size: 0.72rem;
   font-weight: 600;
   padding: 0.2rem 0.55rem;
   border-radius: 6px;
   border: 1px solid transparent;
   line-height: 1.3;
+  word-break: break-word;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -319,8 +334,8 @@ input:focus {
 }
 
 .decision-local {
-  border-color: rgba(249, 115, 22, 0.45);
-  background: rgba(249, 115, 22, 0.09);
+  border-color: var(--high-border);
+  background: var(--high-bg);
 }
 
 .decision-remote {
@@ -338,8 +353,8 @@ input:focus {
 
 .decision-local .decision-pill {
   background: rgba(239, 68, 68, 0.2);
-  color: #fdba74;
-  border: 1px solid rgba(249, 115, 22, 0.45);
+  color: var(--high-text);
+  border: 1px solid var(--high-border);
 }
 
 .decision-remote .decision-pill {
@@ -375,10 +390,55 @@ input:focus {
 .form-actions {
   margin-top: 1.25rem;
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.form-actions-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.btn-secondary,
+.btn-ghost {
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-secondary {
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.btn-ghost {
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  border-color: var(--text-muted);
 }
 
 .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   font-size: 0.92rem;
   font-weight: 600;
   color: #082f49;
@@ -388,6 +448,21 @@ input:focus {
   border-radius: 8px;
   cursor: pointer;
   transition: filter 0.15s ease, transform 0.05s ease;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(8, 47, 73, 0.25);
+  border-top-color: #082f49;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .btn-primary:hover {
@@ -548,6 +623,7 @@ input:focus {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .split-local {
@@ -845,6 +921,13 @@ input:focus {
   color: var(--text-muted);
 }
 
+.app-footer {
+  margin-top: 1.75rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
 @media (max-width: 900px) {
   .split-grid {
     grid-template-columns: 1fr;
@@ -860,5 +943,47 @@ input:focus {
   .result-metrics,
   .transparency-stats {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 1rem 0.75rem 3rem;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  .decision-item {
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .local-field-item {
+    flex-wrap: wrap;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-actions-left {
+    width: 100%;
+  }
+
+  .form-actions-left button,
+  .btn-primary {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .execution-timeline {
+    flex-direction: column;
+  }
+
+  .timeline-step {
+    flex: 1 1 auto;
   }
 }

@@ -31,6 +31,18 @@
     { name: 'loanAmount', label: 'Loan Amount' },
   ];
 
+  const DEMO_DATA = {
+    name: 'Priya Sharma',
+    phone: '9876543210',
+    aadhaar: '234567890123',
+    pan: 'ABCDE1234F',
+    monthlyIncome: '82000',
+    monthlyEmis: '18000',
+    age: '29',
+    loanAmount: '1500000',
+    medicalCondition: 'Type 2 diabetes',
+  };
+
   const form = document.getElementById('loan-form');
   const countHighEl = document.getElementById('count-high');
   const countMediumEl = document.getElementById('count-medium');
@@ -39,7 +51,11 @@
   const networkBadgeEl = document.getElementById('network-badge');
   const toggleOfflineBtn = document.getElementById('toggle-offline-btn');
   const formErrorEl = document.getElementById('form-error');
+  const fillDemoBtn = document.getElementById('fill-demo-btn');
+  const resetBtn = document.getElementById('reset-btn');
   const checkBtn = document.getElementById('check-btn');
+  const checkSpinnerEl = document.getElementById('check-spinner');
+  const checkBtnLabelEl = document.getElementById('check-btn-label');
 
   const resultPanelEl = document.getElementById('result-panel');
   const computeTimeEl = document.getElementById('compute-time');
@@ -118,74 +134,108 @@
   }
 
   /**
-   * Clear invalid highlight borders from all inputs.
+   * Set or clear an inline error message for a specific field.
+   * @param {string} fieldName
+   * @param {string} message
    */
-  function clearInvalidHighlights() {
-    for (const name of FIELD_NAMES) {
-      const input = document.getElementById(name);
-      if (input) input.classList.remove('input-invalid');
+  function setFieldError(fieldName, message) {
+    const input = document.getElementById(fieldName);
+    const errorEl = document.getElementById(`error-${fieldName}`);
+
+    if (input) {
+      input.classList.toggle('input-invalid', Boolean(message));
+      input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    }
+
+    if (errorEl) {
+      errorEl.textContent = message || '';
+      errorEl.classList.toggle('hidden', !message);
     }
   }
 
   /**
-   * Validate required fields before running local computation.
+   * Clear invalid highlight borders and inline errors from all inputs.
+   */
+  function clearInvalidHighlights() {
+    for (const name of FIELD_NAMES) {
+      setFieldError(name, '');
+    }
+  }
+
+  /**
+   * Validate all required fields and formats inline before running compute.
    * @param {Record<string, string>} values
-   * @returns {string | null} Error message, or null when valid
+   * @returns {string | null} Summary error message, or null when valid
    */
   function validateForm(values) {
     clearInvalidHighlights();
-    const missingLabels = [];
     let firstInvalidEl = null;
+    let errorCount = 0;
 
+    function flagError(fieldName, message) {
+      setFieldError(fieldName, message);
+      errorCount += 1;
+      if (!firstInvalidEl) {
+        firstInvalidEl = document.getElementById(fieldName);
+      }
+    }
+
+    // 1. Required non-empty checks
     for (const field of REQUIRED_FIELDS) {
       const raw = String(values[field.name] || '').trim();
       if (!raw) {
-        missingLabels.push(field.label);
-        const input = document.getElementById(field.name);
-        if (input) {
-          input.classList.add('input-invalid');
-          if (!firstInvalidEl) firstInvalidEl = input;
-        }
+        flagError(field.name, `${field.label} is required.`);
       }
     }
 
-    if (missingLabels.length > 0) {
+    // 2. Format checks (only when non-empty so we don't overwrite required message)
+    const phoneDigits = String(values.phone || '').replace(/[\s-]/g, '').trim();
+    if (String(values.phone || '').trim() && !/^\d{10}$/.test(phoneDigits)) {
+      flagError('phone', 'Enter a valid 10-digit phone number.');
+    }
+
+    const aadhaarDigits = String(values.aadhaar || '').replace(/[\s-]/g, '').trim();
+    if (String(values.aadhaar || '').trim() && !/^\d{12}$/.test(aadhaarDigits)) {
+      flagError('aadhaar', 'Aadhaar must be exactly 12 digits.');
+    }
+
+    const panVal = String(values.pan || '').trim();
+    if (panVal && !/^[A-Z]{5}[0-9]{4}[A-Z]$/i.test(panVal)) {
+      flagError('pan', 'PAN must match format ABCDE1234F.');
+    }
+
+    // 3. Numeric range checks (no empty or negative numbers)
+    if (String(values.monthlyIncome || '').trim()) {
+      const income = Number(values.monthlyIncome);
+      if (Number.isNaN(income) || income <= 0) {
+        flagError('monthlyIncome', 'Monthly income must be greater than 0.');
+      }
+    }
+
+    if (String(values.monthlyEmis || '').trim()) {
+      const emis = Number(values.monthlyEmis);
+      if (Number.isNaN(emis) || emis < 0) {
+        flagError('monthlyEmis', 'Monthly EMIs cannot be negative.');
+      }
+    }
+
+    if (String(values.age || '').trim()) {
+      const age = Number(values.age);
+      if (Number.isNaN(age) || age < 18 || age > 100) {
+        flagError('age', 'Age must be between 18 and 100.');
+      }
+    }
+
+    if (String(values.loanAmount || '').trim()) {
+      const loan = Number(values.loanAmount);
+      if (Number.isNaN(loan) || loan <= 0) {
+        flagError('loanAmount', 'Loan amount must be greater than 0.');
+      }
+    }
+
+    if (errorCount > 0) {
       if (firstInvalidEl) firstInvalidEl.focus();
-      return `Please fill in required fields: ${missingLabels.join(', ')}.`;
-    }
-
-    const numericChecks = [
-      {
-        name: 'monthlyIncome',
-        valid: Number(values.monthlyIncome) > 0,
-        message: 'Monthly Income must be greater than 0.',
-      },
-      {
-        name: 'monthlyEmis',
-        valid: Number(values.monthlyEmis) >= 0 && !Number.isNaN(Number(values.monthlyEmis)),
-        message: 'Monthly EMIs must be 0 or greater.',
-      },
-      {
-        name: 'age',
-        valid: Number(values.age) >= 18 && Number(values.age) <= 100,
-        message: 'Age must be between 18 and 100.',
-      },
-      {
-        name: 'loanAmount',
-        valid: Number(values.loanAmount) > 0,
-        message: 'Loan Amount must be greater than 0.',
-      },
-    ];
-
-    for (const check of numericChecks) {
-      if (!check.valid) {
-        const input = document.getElementById(check.name);
-        if (input) {
-          input.classList.add('input-invalid');
-          input.focus();
-        }
-        return check.message;
-      }
+      return 'Please fix the highlighted fields before checking eligibility.';
     }
 
     return null;
@@ -343,10 +393,10 @@
       networkBadgeEl.classList.remove('status-online', 'status-offline');
       if (isOnline) {
         networkBadgeEl.classList.add('status-online');
-        networkBadgeEl.textContent = 'ONLINE';
+        networkBadgeEl.textContent = 'Online';
       } else {
         networkBadgeEl.classList.add('status-offline');
-        networkBadgeEl.textContent = simulatedOffline ? 'OFFLINE (Simulated)' : 'OFFLINE';
+        networkBadgeEl.textContent = simulatedOffline ? 'Simulated offline' : 'Offline';
       }
     }
 
@@ -727,6 +777,53 @@
   }
 
   /**
+   * Toggle loading spinner and disabled button state during compute/fetch.
+   * @param {boolean} isLoading
+   */
+  function setCheckLoading(isLoading) {
+    if (checkBtn) checkBtn.disabled = isLoading;
+    if (fillDemoBtn) fillDemoBtn.disabled = isLoading;
+    if (resetBtn) resetBtn.disabled = isLoading;
+    if (checkSpinnerEl) checkSpinnerEl.classList.toggle('hidden', !isLoading);
+    if (checkBtnLabelEl) {
+      checkBtnLabelEl.textContent = isLoading ? 'Computing & Scoring...' : 'Check Eligibility';
+    }
+  }
+
+  /**
+   * Fill the form with realistic fake demo data and trigger live classification.
+   */
+  function fillDemoData() {
+    clearInvalidHighlights();
+    showFormError('');
+
+    for (const name of FIELD_NAMES) {
+      const input = document.getElementById(name);
+      if (input && Object.prototype.hasOwnProperty.call(DEMO_DATA, name)) {
+        input.value = DEMO_DATA[name];
+      }
+    }
+
+    refreshApp();
+  }
+
+  /**
+   * Clear form inputs, error states, and all result/transparency panels.
+   */
+  function resetApp() {
+    if (form) form.reset();
+    clearInvalidHighlights();
+    showFormError('');
+    lastPayloadBytes = 0;
+
+    if (resultPanelEl) resultPanelEl.classList.add('hidden');
+    if (finalResultPanelEl) finalResultPanelEl.classList.add('hidden');
+    if (transparencyPanelEl) transparencyPanelEl.classList.add('hidden');
+
+    refreshApp();
+  }
+
+  /**
    * Handle "Check Eligibility" form submission.
    * @param {SubmitEvent} event
    */
@@ -741,7 +838,7 @@
     }
 
     showFormError('');
-    if (checkBtn) checkBtn.disabled = true;
+    setCheckLoading(true);
 
     try {
       const timelineSteps = [];
@@ -904,7 +1001,7 @@
     } catch (err) {
       showFormError(err && err.message ? err.message : 'Unable to run local computation.');
     } finally {
-      if (checkBtn) checkBtn.disabled = false;
+      setCheckLoading(false);
     }
   }
 
@@ -913,10 +1010,18 @@
     const input = document.getElementById(name);
     if (!input) continue;
     input.addEventListener('input', function () {
-      input.classList.remove('input-invalid');
+      setFieldError(name, '');
       refreshApp();
     });
     input.addEventListener('change', refreshApp);
+  }
+
+  // Demo & Reset action buttons
+  if (fillDemoBtn) {
+    fillDemoBtn.addEventListener('click', fillDemoData);
+  }
+  if (resetBtn) {
+    resetBtn.addEventListener('click', resetApp);
   }
 
   // Re-route when browser connectivity changes
