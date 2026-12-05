@@ -57,6 +57,10 @@
   let nextJobId = 1;
   const pendingJobs = new Map();
 
+  // Local-only in-memory map of session token -> applicant name (never sent)
+  const sessionTokenNames = new Map();
+  let lastPayloadBytes = 0;
+
   /**
    * Effective connectivity seen by the execution router.
    * @returns {boolean}
@@ -345,7 +349,12 @@
     decisionLogEl.textContent = '';
 
     for (const comp of computations) {
-      const decision = window.DataShadowRouter.decideExecution(comp, fieldLevels, isOnline);
+      const decision = window.DataShadowRouter.decideExecution(
+        comp,
+        fieldLevels,
+        isOnline,
+        lastPayloadBytes
+      );
       const isRemote = decision.target === 'remote';
       const targetUpper = decision.target.toUpperCase();
 
@@ -407,10 +416,28 @@
     if (checkBtn) checkBtn.disabled = true;
 
     try {
+      const fieldLevels = window.DataShadowClassifier.classifyForm(values);
       const startTime = performance.now();
       const result = await runLocalCompute(values);
       const elapsedMs = performance.now() - startTime;
       renderResultCard(result, elapsedMs);
+
+      if (window.DataShadowMinimizer) {
+        const minimized = await window.DataShadowMinimizer.minimize(
+          values,
+          result,
+          fieldLevels
+        );
+        window.DataShadowMinimizer.assertNoRawLeak(minimized.payload, values);
+
+        // Keep token -> name mapping strictly in browser memory
+        sessionTokenNames.set(minimized.payload.token, values.name);
+        lastPayloadBytes = minimized.bytesSent;
+
+        // Log only the minimized payload (never raw inputs or transformations)
+        console.log('[DataShadow] Minimized payload:', minimized.payload);
+        renderExecutionDecisions(fieldLevels);
+      }
     } catch (err) {
       showFormError(err && err.message ? err.message : 'Unable to run local computation.');
     } finally {
