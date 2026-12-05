@@ -1,0 +1,12 @@
+{
+  "name": "datashadow-web",
+  "version": "1.0.0",
+  "description": "Browser-first loan eligibility app where sensitive data stays on-device and the server only scores minimized derived bands.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

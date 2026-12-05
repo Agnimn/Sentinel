@@ -21,7 +21,7 @@
         <button type="button" class="btn-toggle" id="toggle-offline-btn" aria-pressed="false">
           Simulate offline
         </button>
-        <div class="phase-pill">Phase 4 · Data Minimizer</div>
+        <div class="phase-pill">Phase 5 · Remote Scoring</div>
       </div>
     </header>
 
@@ -156,6 +156,38 @@
       <div class="result-reasons-wrap">
         <h3>Outcome Breakdown</h3>
         <ul id="result-reasons" class="result-reasons"></ul>
+      </div>
+    </section>
+
+    <section class="card final-result-panel hidden" id="final-result-panel" aria-label="Final result" aria-live="polite">
+      <div class="result-header">
+        <div>
+          <h2>Final result</h2>
+          <p class="final-source" id="final-source-label">Scored remotely on minimized data</p>
+        </div>
+        <span class="result-badge" id="final-decision-badge">APPROVED</span>
+      </div>
+
+      <div id="final-fallback-note" class="alert-warning hidden" role="status"></div>
+
+      <div class="result-metrics">
+        <div class="metric-box">
+          <span class="metric-label">Applicant (Matched Locally)</span>
+          <strong class="metric-value" id="final-applicant-name">—</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Final Score</span>
+          <strong class="metric-value" id="final-score">—</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Matched Session Token</span>
+          <strong class="metric-value mono-value" id="final-token">—</strong>
+        </div>
+      </div>
+
+      <div class="result-reasons-wrap">
+        <h3>Scoring Factors</h3>
+        <ul id="final-factors" class="result-reasons"></ul>
       </div>
     </section>
 

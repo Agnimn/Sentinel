@@ -49,6 +49,15 @@
   const resultScoreEl = document.getElementById('result-score');
   const resultReasonsEl = document.getElementById('result-reasons');
 
+  const finalResultPanelEl = document.getElementById('final-result-panel');
+  const finalSourceLabelEl = document.getElementById('final-source-label');
+  const finalDecisionBadgeEl = document.getElementById('final-decision-badge');
+  const finalFallbackNoteEl = document.getElementById('final-fallback-note');
+  const finalApplicantNameEl = document.getElementById('final-applicant-name');
+  const finalScoreEl = document.getElementById('final-score');
+  const finalTokenEl = document.getElementById('final-token');
+  const finalFactorsEl = document.getElementById('final-factors');
+
   // Local override for testing offline routing without disabling OS network
   let simulatedOffline = false;
 
@@ -399,6 +408,85 @@
   }
 
   /**
+   * Send minimized payload to POST /api/score with a 5-second AbortController timeout.
+   * @param {object} payload
+   * @returns {Promise<{ token: string, score: number, decision: string, factors: string[] }>}
+   */
+  async function postRemoteScore(payload) {
+    const controller = new AbortController();
+    const timerId = setTimeout(function () {
+      controller.abort();
+    }, 5000);
+
+    try {
+      const response = await fetch('/api/score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        const errBody = await response.json().catch(function () {
+          return {};
+        });
+        throw new Error(errBody.error || `Server error (${response.status})`);
+      }
+
+      return await response.json();
+    } finally {
+      clearTimeout(timerId);
+    }
+  }
+
+  /**
+   * Render the Phase 5 "Final result" card showing remote or local fallback outcome.
+   */
+  function renderFinalResultCard(options) {
+    if (!finalResultPanelEl) return;
+
+    finalSourceLabelEl.textContent = options.sourceText;
+    finalSourceLabelEl.classList.toggle('final-source-local', !options.isRemote);
+
+    if (options.fallbackMessage) {
+      finalFallbackNoteEl.textContent = options.fallbackMessage;
+      finalFallbackNoteEl.classList.remove('hidden');
+    } else {
+      finalFallbackNoteEl.textContent = '';
+      finalFallbackNoteEl.classList.add('hidden');
+    }
+
+    finalDecisionBadgeEl.classList.remove(
+      'result-badge-eligible',
+      'result-badge-review',
+      'result-badge-ineligible'
+    );
+    const decisionUpper = String(options.decision || 'review').toUpperCase();
+    finalDecisionBadgeEl.textContent = decisionUpper;
+
+    if (options.decision === 'approved') {
+      finalDecisionBadgeEl.classList.add('result-badge-eligible');
+    } else if (options.decision === 'review') {
+      finalDecisionBadgeEl.classList.add('result-badge-review');
+    } else {
+      finalDecisionBadgeEl.classList.add('result-badge-ineligible');
+    }
+
+    finalApplicantNameEl.textContent = options.applicantName || 'Applicant';
+    finalScoreEl.textContent = `${options.score} / 100`;
+    finalTokenEl.textContent = options.token || '—';
+
+    finalFactorsEl.textContent = '';
+    for (const factor of options.factors || []) {
+      const li = document.createElement('li');
+      li.textContent = factor;
+      finalFactorsEl.appendChild(li);
+    }
+
+    finalResultPanelEl.classList.remove('hidden');
+  }
+
+  /**
    * Handle "Check Eligibility" form submission.
    * @param {SubmitEvent} event
    */
@@ -437,6 +525,72 @@
         // Log only the minimized payload (never raw inputs or transformations)
         console.log('[DataShadow] Minimized payload:', minimized.payload);
         renderExecutionDecisions(fieldLevels);
+
+        // Route the final risk score computation (remote if online & minimized)
+        const riskComp = window.DataShadowRouter.COMPUTATIONS.find(function (c) {
+          return c.id === 'risk';
+        });
+        const riskDecision = riskComp
+          ? window.DataShadowRouter.decideExecution(
+              riskComp,
+              fieldLevels,
+              getEffectiveOnline(),
+              minimized.bytesSent
+            )
+          : { target: 'local', reason: 'Risk computation missing' };
+
+        const localFallbackScore = Math.max(0, Math.min(100, 100 - result.localRiskScore));
+        const localFallbackDecision = result.localEligible ? 'approved' : 'declined';
+
+        if (riskDecision.target === 'remote') {
+          try {
+            const remoteData = await postRemoteScore(minimized.payload);
+            if (
+              !remoteData ||
+              remoteData.token !== minimized.payload.token ||
+              !sessionTokenNames.has(remoteData.token)
+            ) {
+              throw new Error('Session token mismatch from server');
+            }
+
+            // Match returned token back to the user's name stored only in browser memory
+            const matchedName = sessionTokenNames.get(remoteData.token);
+            renderFinalResultCard({
+              applicantName: matchedName,
+              score: remoteData.score,
+              decision: remoteData.decision,
+              factors: remoteData.factors,
+              token: remoteData.token,
+              sourceText: 'Scored remotely on minimized data',
+              isRemote: true,
+              fallbackMessage: '',
+            });
+          } catch (remoteErr) {
+            const matchedName = sessionTokenNames.get(minimized.payload.token);
+            renderFinalResultCard({
+              applicantName: matchedName,
+              score: localFallbackScore,
+              decision: localFallbackDecision,
+              factors: result.reasons,
+              token: minimized.payload.token,
+              sourceText: 'Scored locally',
+              isRemote: false,
+              fallbackMessage: 'Server unreachable - used local result',
+            });
+          }
+        } else {
+          const matchedName = sessionTokenNames.get(minimized.payload.token);
+          renderFinalResultCard({
+            applicantName: matchedName,
+            score: localFallbackScore,
+            decision: localFallbackDecision,
+            factors: result.reasons,
+            token: minimized.payload.token,
+            sourceText: 'Scored locally',
+            isRemote: false,
+            fallbackMessage: 'Server unreachable - used local result',
+          });
+        }
       }
     } catch (err) {
       showFormError(err && err.message ? err.message : 'Unable to run local computation.');

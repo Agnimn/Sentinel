@@ -12,7 +12,7 @@ A browser-first loan eligibility checker where sensitive personal and financial 
 - [x] **Phase 2:** Computation classification + local/remote router (`public/router.js`)
 - [x] **Phase 3:** Web Worker local compute + offline mode (`public/worker.js`)
 - [x] **Phase 4:** Data minimizer (`public/minimizer.js`)
-- [ ] **Phase 5:** Express remote scoring (`server.js`)
+- [x] **Phase 5:** Express remote scoring (`server.js`)
 - [ ] **Phase 6:** Split-screen transparency panel
 - [ ] **Phase 7:** Polish & demo data
 - [ ] **Phase 8:** Render deploy & submission prep

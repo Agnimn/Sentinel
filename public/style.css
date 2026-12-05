@@ -448,6 +448,42 @@ input:focus {
   color: var(--high-text);
 }
 
+.result-badge-review {
+  background: var(--medium-bg);
+  border-color: var(--medium-border);
+  color: var(--medium-text);
+}
+
+.final-result-panel {
+  margin-top: 1.25rem;
+}
+
+.final-source {
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-top: 0.2rem;
+  color: var(--low-text);
+}
+
+.final-source-local {
+  color: var(--medium-text);
+}
+
+.alert-warning {
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  background: var(--medium-bg);
+  border: 1px solid var(--medium-border);
+  color: var(--medium-text);
+  font-size: 0.86rem;
+}
+
+.mono-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9rem;
+}
+
 .result-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
