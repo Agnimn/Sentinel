@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataShadow Web — Loan Eligibility Checker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1>DataShadow Web</h1>
+          <p class="subtitle">Browser-first loan eligibility — sensitive data stays on your device</p>
+        </div>
+      </div>
+      <div class="phase-pill">Phase 1 · Live Classifier</div>
+    </header>
+
+    <section class="summary-bar" aria-label="Sensitivity summary">
+      <div class="summary-item">
+        <span class="dot dot-high"></span>
+        <span>High (Local Only): <strong id="count-high">0</strong></span>
+      </div>
+      <div class="summary-item">
+        <span class="dot dot-medium"></span>
+        <span>Medium (Minimize): <strong id="count-medium">0</strong></span>
+      </div>
+      <div class="summary-item">
+        <span class="dot dot-low"></span>
+        <span>Low / Empty: <strong id="count-low">9</strong></span>
+      </div>
+    </section>
+
+    <main class="card">
+      <div class="card-header">
+        <h2>Applicant Profile</h2>
+        <p>Type into any field below to see live sensitivity classification.</p>
+      </div>
+
+      <form id="loan-form" novalidate>
+        <div class="field-grid">
+          <div class="field-row">
+            <div class="field-top">
+              <label for="name">Full Name</label>
+              <span class="badge badge-low" id="badge-name" data-level="low">LOW · Empty — type a value to classify</span>
+            </div>
+            <input type="text" id="name" name="name" placeholder="e.g. Aarav Sharma" autocomplete="off" />
+          </div>
+
+          <div class="field-row">
+            <div class="field-top">
+              <label for="phone">Phone Number</label>
+              <span class="badge badge-low" id="badge-phone" data-level="low">LOW · Empty — type a value to classify</span>
+            </div>
+            <input type="tel" id="phone" name="phone" placeholder="e.g. 9876543210" autocomplete="off" />
+          </div>
+
+          <div class="field-row">
+            <div class="field-top">
+              <label for="aadhaar">Aadhaar Number</label>
+              <span class="badge badge-low" id="badge-aadhaar" data-level="low">LOW · Empty — type a value to classify</span>
+            </div>
+            <input type="text" id="aadhaar" name="aadhaar" placeholder="e.g. 1234 5678 9012" autocomplete="off" />
+          </div>
+
+          <div class="field-row">
+            <div class="field-top">
+              <label for="pan">PAN Number</label>
+              <span class="badge badge-low" id="badge-pan" data-level="low">LOW · Empty — type a value to classify</span>
+            </div>
+            <input type="text" id="pan" name="pan" placeholder="e.g. ABCDE1234F" autocomplete="off" />
+          </div>
+
+          <div class="field-row">
+            <div class="field-top">
+              <label for="monthlyIncome">Monthly Income (₹)</label>
+              <span class="badge badge-low" id="badge-monthlyIncome" data-level="low">LOW · Empty — type a value to classify</span>
+            </div>
+            <input type="number" id="monthlyIncome" name="monthlyIncome" min="0" placeholder="e.g. 85000" />
+          </div>
+
+          <div class="field-row">
+            <div class="field-top">
+              <label for="monthlyEmis">Monthly EMIs (₹)</label>
+              <span class="badge badge-low" id="badge-monthlyEmis" data-level="low">LOW · Empty — type a value to classify</span>
+            </div>
+            <input type="number" id="monthlyEmis" name="monthlyEmis" min="0" placeholder="e.g. 15000" />
+          </div>
+
+          <div class="field-row">
+            <div class="field-top">
+              <label for="age">Age</label>
+              <span class="badge badge-low" id="badge-age" data-level="low">LOW · Empty — type a value to classify</span>
+            </div>
+            <input type="number" id="age" name="age" min="18" max="100" placeholder="e.g. 28" />
+          </div>
+
+          <div class="field-row">
+            <div class="field-top">
+              <label for="loanAmount">Loan Amount (₹)</label>
+              <span class="badge badge-low" id="badge-loanAmount" data-level="low">LOW · Empty — type a value to classify</span>
+            </div>
+            <input type="number" id="loanAmount" name="loanAmount" min="0" placeholder="e.g. 500000" />
+          </div>
+
+          <div class="field-row field-full">
+            <div class="field-top">
+              <label for="medicalCondition">Medical Condition <span class="optional">(optional)</span></label>
+              <span class="badge badge-low" id="badge-medicalCondition" data-level="low">LOW · Optional field (not provided)</span>
+            </div>
+            <input type="text" id="medicalCondition" name="medicalCondition" placeholder="Leave blank if none" autocomplete="off" />
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="classifier.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
